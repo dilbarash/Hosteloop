@@ -59,7 +59,17 @@ const patchComplaintSchema = z.object({
   remarks: z.string().trim().max(1500).optional(),
   reason: z.string().trim().max(1500).optional(),
   notes: z.string().trim().max(1000).optional(),
-  photo_url: z.string().trim().url().optional().nullable().or(z.literal("")),
+  photo_url: z
+    .string()
+    .trim()
+    .url()
+    .refine(
+      (val) => val.startsWith("https://") || val.startsWith("http://"),
+      "photo_url must use http or https."
+    )
+    .optional()
+    .nullable()
+    .or(z.literal("")),
 });
 
 interface RouteContext {
@@ -284,18 +294,6 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
     const existing = existingData as ComplaintRow;
 
-    // Optimistic concurrency pre-check (also enforced atomically on UPDATE below)
-    if (existing.version !== payload.version) {
-      return NextResponse.json(
-        {
-          error:
-            "This complaint was updated by someone else. Please refresh to load the latest version.",
-          current_version: existing.version,
-        },
-        { status: 409 }
-      );
-    }
-
     const nowIso = new Date().toISOString();
     const updates: Record<string, unknown> = {
       version: existing.version + 1,
@@ -321,6 +319,71 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     } | null = null;
 
     const action = payload.action;
+
+    // Security check before optimistic concurrency check so unauthorized users
+    // receive 403 immediately and cannot probe ticket version numbers.
+    if (user.role === "MAINTAINER" && existing.current_assignee_id !== user.id) {
+      return NextResponse.json(
+        { error: "Maintainers can only update tickets assigned to them." },
+        { status: 403 }
+      );
+    }
+
+    if (user.role === "HOSTELLER" && existing.reporter_id !== user.id) {
+      return NextResponse.json(
+        { error: "Only the reporting student can verify or reopen this complaint." },
+        { status: 403 }
+      );
+    }
+
+    // Check forbidden maintainer actions before optimistic concurrency check
+    if (user.role === "MAINTAINER") {
+      const requestedStatus: ComplaintStatus | undefined =
+        action === "START_WORK"
+          ? "IN_PROGRESS"
+          : action === "MARK_AWAITING_VERIFICATION"
+            ? "AWAITING_VERIFICATION"
+            : payload.status;
+
+      if (
+        action === "FORCE_CLOSE" ||
+        requestedStatus === "CLOSED" ||
+        requestedStatus === "REJECTED"
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "Maintainers cannot close or reject complaints. Mark as Awaiting Verification with remarks instead.",
+          },
+          { status: 403 }
+        );
+      }
+
+      if (
+        requestedStatus !== "IN_PROGRESS" &&
+        requestedStatus !== "AWAITING_VERIFICATION"
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              "Maintainers can only move assigned tickets to IN_PROGRESS or AWAITING_VERIFICATION.",
+          },
+          { status: 403 }
+        );
+      }
+    }
+
+    // Optimistic concurrency pre-check (also enforced atomically on UPDATE below)
+    if (existing.version !== payload.version) {
+      return NextResponse.json(
+        {
+          error:
+            "This complaint was updated by someone else. Please refresh to load the latest version.",
+          current_version: existing.version,
+        },
+        { status: 409 }
+      );
+    }
 
     // ------------------------------------------------------------------
     // ROLE: MAINTAINER

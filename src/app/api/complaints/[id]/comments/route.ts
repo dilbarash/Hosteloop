@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireApiUser } from "@/lib/auth";
 import { getApiErrorMessage, isUuid } from "@/lib/complaints";
-import { ANONYMISED_REPORTER_LABEL } from "@/lib/constants";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import type { ActivityView, ComplaintStatus } from "@/types/hostelloop";
 
@@ -91,8 +90,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
       id: inserted.id,
       complaint_id: inserted.complaint_id,
       actor_id: inserted.actor_id,
-      actor_name:
-        user.role === "MAINTAINER" ? user.full_name : user.full_name || ANONYMISED_REPORTER_LABEL,
+      actor_name: user.full_name,
       actor_role: user.role,
       action: inserted.action,
       from_status: inserted.from_status as ComplaintStatus | null,

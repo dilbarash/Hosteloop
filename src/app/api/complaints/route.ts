@@ -30,7 +30,17 @@ const createComplaintSchema = z.object({
   floor: z.coerce.number().int().min(0).max(20),
   room_number: z.string().trim().min(1, "Room number is required.").max(30),
   priority: z.enum(PRIORITIES as [string, ...string[]]).optional().default("MEDIUM"),
-  photo_url: z.string().trim().url().optional().nullable().or(z.literal("")),
+  photo_url: z
+    .string()
+    .trim()
+    .url()
+    .refine(
+      (val) => val.startsWith("https://") || val.startsWith("http://"),
+      "photo_url must use http or https."
+    )
+    .optional()
+    .nullable()
+    .or(z.literal("")),
   is_sensitive: z.boolean().optional().default(false),
 });
 
