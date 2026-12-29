@@ -23,14 +23,6 @@ function getSessionSecret(): string {
     return configured;
   }
 
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (serviceRoleKey) {
-    return crypto
-      .createHash("sha256")
-      .update(`hostelloop-session:${serviceRoleKey}`)
-      .digest("hex");
-  }
-
   if (process.env.NODE_ENV === "production") {
     throw new Error("SESSION_SECRET must be configured in production.");
   }
