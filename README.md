@@ -2,8 +2,7 @@
 
 HostelLoop replaces chaotic WhatsApp complaint threads, one-way Google Forms, and fragmented email chains with a transparent, role-scoped maintenance workflow: **Submitted → Acknowledged → Assigned → In Progress → Awaiting Verification → Student-Verified Closed** (with Reopen, Reject, Duplicate Support, Immutable Audit Trail, Hybrid Auth, and Privacy-Safe Public Sharing).
 
-- **Live Deployment:** https://hosteloop.vercel.app/login *(placeholder — confirm/replace with final Vercel URL)*
-- **Demo Video (2–5 min):** `[TODO: Add final demo video link]`
+- **Live Deployment:** https://hosteloop.vercel.app/login
 - **Project Documentation:** [docs/PROJECT_DOCUMENTATION.md](docs/PROJECT_DOCUMENTATION.md)
 - **Verification & Test Checklist:** [docs/TEST_CHECKLIST.md](docs/TEST_CHECKLIST.md)
 
@@ -13,7 +12,7 @@ HostelLoop replaces chaotic WhatsApp complaint threads, one-way Google Forms, an
 
 | Login & Hybrid Auth | Hosteller Portal | Warden Console | Maintainer Workspace | Public Share Tracker |
 | :---: | :---: | :---: | :---: | :---: |
-| `[TODO: screenshot]` | `[TODO: screenshot]` | `[TODO: screenshot]` | `[TODO: screenshot]` | `[TODO: screenshot]` |
+| <img src="docs/screenshots/login.png" alt="Login page" width="260"> | <img src="docs/screenshots/hosteller.png" alt="Hosteller portal on a phone" width="150"> | <img src="docs/screenshots/warden.png" alt="Warden dashboard" width="260"> | <img src="docs/screenshots/maintainer.png" alt="Maintainer tasks by location on a phone" width="150"> | <img src="docs/screenshots/track.png" alt="Public ticket tracker on a phone" width="150"> |
 
 ---
 
@@ -144,6 +143,8 @@ Exact packages from [`package.json`](package.json):
 This project was developed with assistance from:
 - **Google Antigravity** — architecture scaffolding, SQL schema/migrations/seed data, hybrid auth & RBAC hardening, REST APIs, public share tracker, Hosteller Portal, integration audits, documentation, and lint/build verification.
 - **GitHub Copilot** — inline code completion and iterative editing assistance.
+- **Claude Code** — Maintainer Workspace, browser testing, project report, and README setup fixes.
+- **ChatGPT** — review feedback on the Hosteller and Maintainer portals.
 
 All generated code, RBAC rules, privacy checks, and documentation were reviewed by the team before submission.
 
@@ -151,7 +152,7 @@ All generated code, RBAC rules, privacy checks, and documentation were reviewed 
 
 ## Team Roles
 
-- **Member 1 (`[Name / GitHub]`):** Database schema & migrations, auth/RBAC helpers & hybrid auth, REST APIs & security hardening, shared UI components, public `/track/[ticketCode]` tracker, final integration audit, and documentation.
-- **Member 2 (`[Name / GitHub]`):** Hosteller Portal (`src/app/hosteller/`, `src/components/hosteller/`).
-- **Member 3 (`[Name / GitHub]`):** Warden Console (`src/app/warden/`, `src/components/warden/`).
-- **Member 4 (`[Name / GitHub]`):** Maintainer Workspace (`src/app/maintainer/`, `src/components/maintainer/`).
+- **Mohammed Dil Barash ([@dilbarash](https://github.com/dilbarash)):** Database schema & migrations, auth/RBAC helpers & hybrid auth, REST APIs & security hardening, shared UI components, public `/track/[ticketCode]` tracker, final integration audit, and documentation.
+- **Prasanna RDL ([@prasanna-0806](https://github.com/prasanna-0806)):** Hosteller Portal (`src/app/hosteller/`, `src/components/hosteller/`).
+- **Baswa Vinaya Sangeeta Lahari ([@bvslahari007](https://github.com/bvslahari007)):** Warden Console (`src/app/warden/`, `src/components/warden/`).
+- **Mahaboob Ali Mohamed ([@MohamedAli077](https://github.com/MohamedAli077)):** Maintainer Workspace (`src/app/maintainer/`, `src/components/maintainer/`).
