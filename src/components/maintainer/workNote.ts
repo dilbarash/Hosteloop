@@ -34,9 +34,17 @@ const FIRST_LOOK: Record<ComplaintCategory, string> = {
   Other: "Inspecting the reported issue now.",
 };
 
+const PROMPTS = ["What I repaired: ", "What I replaced: ", "What I tested: "];
+
+/** True when only the starting prompts are there, with nothing written after them. */
+export function onlyPrompts(remarks: string): boolean {
+  const written = PROMPTS.reduce((text, p) => text.replaceAll(p.trim(), ""), remarks);
+  return remarks.trim().length >= 3 && written.trim().length < 3;
+}
+
 /** Starting points to edit. Completed-work ones are left open on purpose. */
 export function suggestions(choice: WorkChoice | null, category: ComplaintCategory): string[] {
-  if (choice === "complete") return ["What I repaired: ", "What I replaced: ", "What I tested: "];
+  if (choice === "complete") return PROMPTS;
   if (choice === "hold") {
     return [
       "The required spare part is currently unavailable.",

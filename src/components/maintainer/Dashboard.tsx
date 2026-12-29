@@ -28,18 +28,22 @@ import { SyncStatus } from "./SyncStatus";
 import { TaskCard } from "./TaskCard";
 import {
   assignedBlocks,
+  currentFacts,
   dueText,
   finishedWithin,
+  followUpTime,
   isDueToday,
   isLate,
   isNotStarted,
   isWorkable,
+  placeOf,
   recommend,
   teamName,
+  uncheckedWithin,
   whyNow,
   workPlan,
 } from "./tasks";
-import { chipClass, headingClass, lightButton, outlineOnNavy, secondaryButton, textLink } from "./ui";
+import { cardClass, chipClass, headingClass, lightButton, outlineOnNavy, secondaryButton, textLink } from "./ui";
 
 const TODAY = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long" });
 const LIST_NAME = "Dashboard";
@@ -53,6 +57,8 @@ function greeting(now: number): string {
 function UpNext({ task, open, now }: { task: ComplaintView; open: ComplaintView[]; now: number }) {
   const Icon = CATEGORY_ICONS[task.category];
   const nearby = nearbyText(task, open);
+  const why = whyNow(task, now);
+  const due = dueText(task, now);
   const action =
     task.status === "REOPENED"
       ? { label: "Review what went wrong", href: `/maintainer/tasks/${task.id}` }
@@ -79,8 +85,10 @@ function UpNext({ task, open, now }: { task: ComplaintView; open: ComplaintView[
       <PlaceFacts task={task} />
       <p className="mt-3 text-sm">
         <span className="font-semibold">Why this one: </span>
-        <span className="text-blue-100">{whyNow(task, now)}</span>
-        {isLate(task, now) ? null : <span className="text-blue-100"> {dueText(task, now)}.</span>}
+        <span className="text-blue-100">
+          {why}
+          {why.toLowerCase().includes(due.toLowerCase()) ? null : ` ${due}.`}
+        </span>
       </p>
       {nearby ? <p className="mt-1 text-sm text-blue-100">{nearby}</p> : null}
       <div className="mt-4 flex gap-2.5 *:flex-1 sm:*:flex-none">
@@ -102,6 +110,49 @@ function UpNext({ task, open, now }: { task: ComplaintView; open: ComplaintView[
   );
 }
 
+/** Paused work, kept apart from "Up next" because it can't move on its own. */
+function OnHold({ tasks, now }: { tasks: { task: ComplaintView; hold: string }[]; now: number }) {
+  return (
+    <section aria-labelledby="on-hold" className={cardClass}>
+      <h2 id="on-hold" className={headingClass}>
+        Needs follow-up ({tasks.length})
+      </h2>
+      <ul className="mt-2 divide-y divide-[#E8EEF8]">
+        {tasks.map(({ task, hold }) => {
+          const day = followUpTime(hold);
+          return (
+            <li key={task.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <div className="min-w-0 flex-1 basis-64 text-sm">
+                <p className="font-semibold break-words text-[#142B50]">{task.title}</p>
+                <p className="text-[#43536B]">{placeOf(task)}</p>
+                <p className="mt-1 break-words whitespace-pre-line text-[#0F1E36]">{hold}</p>
+                {(day !== null && day <= now) || isLate(task, now) || task.is_escalated ? (
+                  <p className="mt-1 font-semibold text-rose-700">
+                    {[
+                      day !== null && day <= now && "Follow-up is due",
+                      isLate(task, now) && dueText(task, now),
+                      task.is_escalated && "Escalated",
+                    ]
+                      .filter(Boolean)
+                      .join(". ")}
+                  </p>
+                ) : null}
+              </div>
+              <Link
+                href={`/maintainer/tasks/${task.id}`}
+                onClick={() => rememberList(LIST_NAME)}
+                className={secondaryButton}
+              >
+                Review hold
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 export function Dashboard({ user }: { user: PublicUser }) {
   const { store, tasks, facts, checking, now, error } = usePortal(user.id);
   const { locationFirst, compact } = usePreferences(user.id);
@@ -115,6 +166,16 @@ export function Dashboard({ user }: { user: PublicUser }) {
   }
 
   const open = recommend(tasks.filter(isWorkable), facts, now);
+  const held = open.flatMap((task) => {
+    const hold = currentFacts(task, facts)?.hold;
+    return hold ? [{ task, hold }] : [];
+  });
+  const ready = open.filter((t) => !held.some((h) => h.task === t));
+  // Until its details load, started work might be on hold, so don't recommend it yet.
+  const next = ready.find(
+    (t) => !checking || t.status !== "IN_PROGRESS" || currentFacts(t, facts) !== null
+  );
+  const unchecked = uncheckedWithin(tasks, facts, 7, now);
   const late = open.filter((t) => isLate(t, now)).length;
   const today = open.filter((t) => isDueToday(t, now)).length;
   const completed = tasks.filter((t) => finishedWithin(t, facts, 7, now)).length;
@@ -136,7 +197,7 @@ export function Dashboard({ user }: { user: PublicUser }) {
     },
     {
       label: "Completed Last 7 Days",
-      hint: checking ? "Checking repair dates…" : "By the day you finished",
+      hint: unchecked > 0 ? `${unchecked} more being checked` : "By the day you finished",
       value: completed,
       icon: CheckCircle2,
       href: "/maintainer/history?days=7",
@@ -173,7 +234,7 @@ export function Dashboard({ user }: { user: PublicUser }) {
           </div>
           {error ? null : <SyncStatus userId={user.id} onNavy />}
         </div>
-        {open[0] ? <UpNext task={open[0]} open={open} now={now} /> : null}
+        {next ? <UpNext task={next} open={open} now={now} /> : null}
       </section>
 
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
@@ -202,6 +263,8 @@ export function Dashboard({ user }: { user: PublicUser }) {
           );
         })}
       </ul>
+
+      {held.length > 0 ? <OnHold tasks={held} now={now} /> : null}
 
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <section>
@@ -253,7 +316,7 @@ export function Dashboard({ user }: { user: PublicUser }) {
               <LocationPlanner tasks={open} facts={facts} now={now} compact={compact} listName={LIST_NAME} />
             </div>
           ) : (
-            workPlan(open, now).map((group) => (
+            workPlan(ready, now).map((group) => (
               <div key={group.key} className="mt-5">
                 <h3 className="text-sm font-semibold text-[#43536B]">
                   {group.title} ({group.tasks.length})

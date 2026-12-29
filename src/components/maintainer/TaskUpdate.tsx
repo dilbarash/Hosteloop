@@ -16,7 +16,7 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { STATUS_LABELS } from "@/lib/constants";
 import type { ComplaintDetailView } from "@/types/hostelloop";
 import { ApiError, errorText, uploadPhoto } from "./api";
-import { clearDraft, readDraft, saveDraft, type Draft } from "./drafts";
+import { canKeepDrafts, clearDraft, readDraft, saveDraft, type Draft } from "./drafts";
 import { nearbyText } from "./LocationPlanner";
 import { PhotoField, PhotoPreview, type PhotoState } from "./PhotoField";
 import { usePreferences } from "./preferences";
@@ -24,6 +24,7 @@ import { BackLink, LoadError, LoadingBlocks } from "./states";
 import { usePortal, useTaskDetail } from "./store";
 import {
   changesBetween,
+  currentFacts,
   DAY_MS,
   isWorkable,
   placeOf,
@@ -45,7 +46,7 @@ import {
   suggestionClass,
   textLink,
 } from "./ui";
-import { CHECKS, composeNote, dayInput, HOLD_REASONS, suggestions } from "./workNote";
+import { CHECKS, composeNote, dayInput, HOLD_REASONS, onlyPrompts, suggestions } from "./workNote";
 
 const CHOICES: { key: WorkChoice; label: string; hint: string; icon: LucideIcon; ask: string }[] = [
   {
@@ -77,20 +78,26 @@ const DONE: Record<WorkChoice, string> = {
   hold: "Task placed on hold. Your reason has been recorded.",
 };
 
+/** Moves the keyboard and screen reader to a heading that has just replaced the form. */
+const focusHeading = (heading: HTMLElement | null) => heading?.focus({ preventScroll: true });
+
 /** What was sent, kept so a lost answer can be checked against the task. */
 interface Sent {
   choice: WorkChoice;
   note: string;
   version: number;
   knownUpdates: string[];
+  photoUrl: string | null;
 }
 
 type FormErrors = Partial<Record<"choice" | "remarks" | "holdReason" | "followUp", string>>;
 
 export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
-  const { store, task, now, error: loadError, reload } = useTaskDetail(userId, id, false);
+  const { store, task, now, error: loadError, reload } = useTaskDetail(userId, id);
   const { tasks, facts } = usePortal(userId);
-  const { drafts: keepDrafts } = usePreferences(userId);
+  const { drafts: wantsDrafts } = usePreferences(userId);
+  const [storageWorks] = useState(() => typeof window !== "undefined" && canKeepDrafts());
+  const keepDrafts = wantsDrafts && storageWorks;
   const wanted = useSearchParams().get("choose");
   const asked = CHOICES.find((c) => c.key === wanted)?.key ?? null;
   const fieldId = useId();
@@ -137,12 +144,15 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
 
   const isPrivate = task?.is_sensitive ?? true;
   const version = seen?.version ?? 0;
+  const undecided = Boolean(offer);
   useEffect(() => {
+    // The older draft stays untouched until the maintainer restores or discards it.
+    if (undecided) return;
     if (dirty && !isPrivate && keepDrafts) {
       saveDraft(userId, id, {
         version,
         savedAt: Date.now(),
-        choice: picked,
+        choice,
         remarks,
         holdReason,
         followUp,
@@ -152,7 +162,30 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
       clearDraft(userId, id);
     }
     wasDirty.current = dirty;
-  }, [userId, id, dirty, isPrivate, keepDrafts, version, picked, remarks, holdReason, followUp, checks]);
+  }, [userId, id, undecided, dirty, isPrivate, keepDrafts, version, choice, remarks, holdReason, followUp, checks]);
+
+  // Warns before losing text that has no saved copy, and blocks leaving mid-save.
+  const isSaving = saving !== null;
+  const unkept = dirty && (isPrivate || !keepDrafts || undecided);
+  useEffect(() => {
+    if (!isSaving && !dirty) return;
+    const onUnload = (event: BeforeUnloadEvent) => {
+      if (isSaving || unkept) event.preventDefault();
+    };
+    const onClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Element) || !event.target.closest("a[href]")) return;
+      if (isSaving || (unkept && !window.confirm("Leave without sending? Your update isn't saved on this device."))) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload", onUnload);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", onUnload);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [isSaving, dirty, unkept]);
 
   const back = <BackLink href={`/maintainer/tasks/${id}`}>Task details</BackLink>;
 
@@ -218,7 +251,11 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
       found.followUp = "Choose a date from today up to a year ahead.";
     }
     if (remarks.trim().length < 3) found.remarks = "Describe the work in at least 3 characters.";
-    else if (note.length > REMARKS_LIMIT) {
+    else if (choice === "complete" && onlyPrompts(remarks)) {
+      found.remarks = "Finish the sentence: say what you repaired, replaced or tested.";
+    } else if (choice !== "hold" && /^\s*on hold:/i.test(remarks)) {
+      found.remarks = "To pause this task, choose On Hold above. Otherwise start your note differently.";
+    } else if (note.length > REMARKS_LIMIT) {
       found.remarks = `Shorten your note by ${note.length - REMARKS_LIMIT} characters.`;
     }
     return found;
@@ -231,7 +268,11 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
       const latest = await store.loadDetail(id);
       const recorded = latest?.task_updates.some(
         (u) =>
-          !sent.knownUpdates.includes(u.id) && u.author_id === userId && u.remarks === sent.note
+          !sent.knownUpdates.includes(u.id) &&
+          u.author_id === userId &&
+          u.remarks === sent.note &&
+          (u.status_after === "AWAITING_VERIFICATION") === (sent.choice === "complete") &&
+          (u.photo_url || null) === sent.photoUrl
       );
       if (recorded) {
         void store.refresh(true);
@@ -257,16 +298,16 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
       note,
       version: task.version,
       knownUpdates: task.task_updates.map((u) => u.id),
+      photoUrl: null,
     };
     let patching = false;
     try {
-      let photoUrl: string | null = null;
       if (photo.status === "ready" && !task.is_sensitive) {
         if (uploaded.current?.file !== photo.file) {
           setSaving("Uploading photo…");
           uploaded.current = { file: photo.file, url: await uploadPhoto(photo.file) };
         }
-        photoUrl = uploaded.current.url;
+        sent.photoUrl = uploaded.current.url;
       }
       setSaving("Saving work update…");
       patching = true;
@@ -274,7 +315,7 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
         version: sent.version,
         choice,
         remarks: note,
-        photoUrl,
+        photoUrl: sent.photoUrl,
       });
       store.accept(saved, true);
       finish(choice, false);
@@ -323,13 +364,17 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
   }
 
   if (done) {
-    const open = recommend((tasks ?? []).filter((t) => isWorkable(t) && t.id !== id), facts, now);
+    const open = recommend(
+      (tasks ?? []).filter((t) => isWorkable(t) && t.id !== id && !currentFacts(t, facts)?.hold),
+      facts,
+      now
+    );
     const nearby = nearbyText(task, open);
     return (
       <div className="mx-auto max-w-2xl">
         <section role="status" className="hl-rise rounded-3xl bg-[#142B50] p-6 text-white sm:p-8">
           <CheckCircle2 className="hl-pop h-12 w-12 text-[#BFD7F5]" aria-hidden="true" />
-          <h2 className="mt-3 text-2xl font-bold">{DONE[done.choice]}</h2>
+          <h2 ref={focusHeading} tabIndex={-1} className="mt-3 text-2xl font-bold outline-none">{DONE[done.choice]}</h2>
           <p className="mt-1 text-blue-100">
             {task.ticket_code}, {task.title}
           </p>
@@ -391,7 +436,7 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
     </div>
   );
 
-  if (!isWorkable(task)) {
+  if (!isWorkable(task) && !isSaving) {
     return (
       <div className="mx-auto max-w-2xl">
         {back}
@@ -419,7 +464,7 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
           <ErrorNote>{error}</ErrorNote>
         </div>
       ) : null}
-      {changed ? (
+      {changed && !isSaving ? (
         <div role="alert" className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm text-[#142B50]">
           <p className="font-semibold">This task changed while you were writing</p>
           {changes.length > 0 ? (
@@ -483,7 +528,7 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
     ];
     return (
       <div className="mx-auto max-w-2xl">
-        <h2 className="text-xl font-bold text-[#142B50]">Check before you send</h2>
+        <h2 ref={focusHeading} tabIndex={-1} className="text-xl font-bold text-[#142B50] outline-none">Check before you send</h2>
         {alerts}
         <section aria-busy={saving !== null} className={`${cardClass} mt-4`}>
           <dl className="space-y-4">
@@ -543,12 +588,12 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
       {summary}
       {alerts}
 
-      {offer && !dirty ? (
+      {offer ? (
         <div className="mt-4 rounded-2xl bg-[#E8EEF8] p-5 text-sm text-[#142B50]">
           <p className="font-semibold">An unfinished work update was found.</p>
           <p className="mt-1">
             Written {formatDate(offer.savedAt)} on this device. It hasn&apos;t been sent. Photos
-            aren&apos;t kept.
+            aren&apos;t kept.{dirty ? " Restoring it replaces what you've typed now." : ""}
           </p>
           <div className="mt-3 flex gap-3">
             <button type="button" onClick={() => restore(offer)} className={primaryButton}>
@@ -655,7 +700,7 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
                   className={`${fieldClass} sm:max-w-56`}
                 />
                 <p id={`${fieldId}-date-help`} className="mt-1.5 text-sm text-[#5B6B82]">
-                  Written into your note. HostelLoop won&apos;t send a reminder.
+                  Written into your note and shown on your dashboard. HostelLoop won&apos;t send a reminder.
                 </p>
                 {fieldError("followUp")}
               </div>
@@ -775,9 +820,9 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
               </span>
             </button>
           </div>
-          {!task.is_sensitive && keepDrafts && dirty ? (
+          {dirty && !unkept ? (
             <p className="text-sm text-[#5B6B82]">
-              Your text is kept on this device until you send it.
+              Your text is kept on this device until you send it. Photos aren&apos;t.
             </p>
           ) : null}
         </fieldset>

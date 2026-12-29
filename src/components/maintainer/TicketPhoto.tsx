@@ -3,7 +3,23 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Expand, ImageOff, X } from "lucide-react";
+import { COMPLAINT_PHOTOS_BUCKET } from "@/lib/constants";
 import { secondaryButton } from "./ui";
+
+const STORAGE = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+
+/** The API accepts any web address, so only show photos from HostelLoop's own storage. */
+function isOwnPhoto(url: string): boolean {
+  try {
+    const { origin, protocol, pathname } = new URL(url);
+    return (
+      (STORAGE ? origin === new URL(STORAGE).origin : protocol === "https:") &&
+      pathname.startsWith(`/storage/v1/object/public/${COMPLAINT_PHOTOS_BUCKET}/`)
+    );
+  } catch {
+    return false;
+  }
+}
 
 /** A photo that opens larger in a dialog. */
 export function TicketPhoto({ url, alt }: { url: string; alt: string }) {
@@ -16,6 +32,15 @@ export function TicketPhoto({ url, alt }: { url: string; alt: string }) {
     const element = dialog.current;
     return () => element?.close();
   }, []);
+
+  if (!isOwnPhoto(url)) {
+    return (
+      <div className="mt-2 flex aspect-[4/3] flex-col items-center justify-center gap-3 rounded-2xl bg-[#F1F4F8] p-4 text-center text-sm text-[#43536B]">
+        <ImageOff className="h-6 w-6" aria-hidden="true" />
+        This photo is hidden because it isn&apos;t stored in HostelLoop.
+      </div>
+    );
+  }
 
   if (state === "failed") {
     return (
@@ -53,6 +78,7 @@ export function TicketPhoto({ url, alt }: { url: string; alt: string }) {
           width={640}
           height={480}
           unoptimized
+          referrerPolicy="no-referrer"
           onLoad={() => setState("ready")}
           onError={() => setState("failed")}
           className={`h-full w-full object-cover transition-opacity duration-300 motion-reduce:transition-none ${
@@ -77,6 +103,7 @@ export function TicketPhoto({ url, alt }: { url: string; alt: string }) {
           width={1600}
           height={1200}
           unoptimized
+          referrerPolicy="no-referrer"
           className="h-auto max-h-[80dvh] w-auto max-w-full rounded-xl object-contain"
         />
         <form method="dialog" className="mt-2 flex justify-end">
