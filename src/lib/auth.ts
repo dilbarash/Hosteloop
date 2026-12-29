@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
@@ -146,6 +147,7 @@ export async function clearSessionCookie(): Promise<void> {
 export async function getSessionUser(): Promise<PublicUser | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  await io();
   const payload = verifySessionToken(token);
   if (!payload) {
     return null;
