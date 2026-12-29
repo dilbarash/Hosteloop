@@ -333,7 +333,7 @@ export function TaskBoard({ userId }: { userId: string }) {
                 <TaskCard key={t.id} task={t} facts={facts} now={now} index={i} compact={preferences.compact} />
               ))}
             </ul>
-            <div className="hidden overflow-hidden rounded-2xl bg-white ring-1 ring-[#DCE4F0] lg:block">
+            <div className="hidden overflow-x-auto rounded-2xl bg-white ring-1 ring-[#DCE4F0] lg:block">
               <table className="w-full text-left text-sm">
                 <thead className="bg-[#E8EEF8] text-[#142B50]">
                   <tr>

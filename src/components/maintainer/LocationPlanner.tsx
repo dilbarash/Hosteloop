@@ -26,6 +26,19 @@ function Building({ group, now }: { group: BlockGroup; now: number }) {
             <span className="grid flex-1 grid-cols-5 gap-1">
               {Array.from({ length: WINDOWS }, (_, i) => {
                 const task = tasks[i];
+                if (i === WINDOWS - 1 && tasks.length > WINDOWS) {
+                  const hidden = tasks.slice(i);
+                  return (
+                    <span
+                      key={i}
+                      className={`h-4 rounded-sm text-center text-[0.65rem] leading-4 font-bold text-[#142B50] ${
+                        hidden.some((t) => isLate(t, now)) ? "bg-rose-400" : "bg-[#BFD7F5]"
+                      }`}
+                    >
+                      +{hidden.length}
+                    </span>
+                  );
+                }
                 return (
                   <span
                     key={i}
@@ -98,6 +111,10 @@ export function LocationPlanner({
           </button>
         ))}
       </div>
+
+      <p className="mt-3 text-sm text-[#43536B]">
+        Each lit window is one repair. Red means overdue.
+      </p>
 
       {top.block !== active.block ? (
         <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-[#E8EEF8] px-4 py-3 text-sm text-[#142B50]">

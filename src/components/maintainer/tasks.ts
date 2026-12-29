@@ -195,7 +195,24 @@ export function finishedWithin(
   days: number,
   now: number
 ): boolean {
-  return isFinished(t) && now - Date.parse(completion(t, facts).at) <= days * DAY_MS;
+  const age = now - Date.parse(completion(t, facts).at);
+  // `now` updates every 30 seconds, so a repair sent just now can look slightly ahead.
+  return isFinished(t) && currentFacts(t, facts) !== null && age <= days * DAY_MS && age > -HOUR_MS;
+}
+
+/** Finished tasks that might belong in the period, but whose repair date hasn't loaded. */
+export function uncheckedWithin(
+  tasks: ComplaintView[],
+  facts: FactsById,
+  days: number,
+  now: number
+): number {
+  return tasks.filter(
+    (t) =>
+      isFinished(t) &&
+      !currentFacts(t, facts) &&
+      now - Date.parse(completion(t, facts).at) <= days * DAY_MS
+  ).length;
 }
 
 /* ---------- Suggested order ---------- */
@@ -215,8 +232,8 @@ function points(t: ComplaintView, now: number, hold: boolean): number {
     (t.status === "IN_PROGRESS" ? 10 : 0) +
     Math.min(t.affected_count, 10) +
     Math.min(waitingDays, 10) -
-    // Paused work waits on something else, so don't send people back to it first.
-    (hold ? 45 : 0) -
+    // Paused work can't move yet, so it always comes after work that can.
+    (hold ? 500 : 0) -
     (isWorkable(t) ? 0 : 1000)
   );
 }
@@ -254,6 +271,13 @@ export function whyNow(t: ComplaintView, now: number): string {
   ].filter((reason): reason is string => Boolean(reason));
   const line = reasons.slice(0, 2).join(" and ");
   return `${line[0].toUpperCase()}${line.slice(1)}.`;
+}
+
+/** The follow-up day written into a hold note, if there is one. */
+export function followUpTime(hold: string): number | null {
+  const day = hold.match(/Follow-up planned: (.+)\.$/)?.[1];
+  const time = day ? Date.parse(day) : NaN;
+  return Number.isNaN(time) ? null : time;
 }
 
 export interface PlanGroup {
