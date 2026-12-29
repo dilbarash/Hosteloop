@@ -189,6 +189,7 @@ export interface AnalyticsSummary {
   by_category: Array<{ category: string; count: number }>;
   by_priority: Record<ComplaintPriority, number>;
   by_block: Array<{ block: string; count: number }>;
+  avg_acknowledgement_hours?: number | null;
   avg_resolution_hours: number | null;
   maintainer_workload: Array<{
     maintainer_id: string;

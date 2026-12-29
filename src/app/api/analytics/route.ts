@@ -16,7 +16,7 @@ export async function GET() {
   try {
     const supabase = getSupabaseAdmin();
 
-    const [complaintsRes, maintainersRes] = await Promise.all([
+    const [complaintsRes, maintainersRes, ackRes] = await Promise.all([
       supabase
         .from("complaints")
         .select(
@@ -28,6 +28,11 @@ export async function GET() {
         .eq("role", "MAINTAINER")
         .eq("is_active", true)
         .order("full_name", { ascending: true }),
+      supabase
+        .from("complaint_activity")
+        .select("complaint_id, created_at")
+        .eq("action", "ACKNOWLEDGED")
+        .order("created_at", { ascending: true }),
     ]);
 
     if (complaintsRes.error) {
@@ -46,6 +51,12 @@ export async function GET() {
 
     const complaints = complaintsRes.data ?? [];
     const maintainers = maintainersRes.data ?? [];
+    const firstAckByComplaint = new Map<string, string>();
+    for (const row of ackRes.data ?? []) {
+      if (!firstAckByComplaint.has(row.complaint_id)) {
+        firstAckByComplaint.set(row.complaint_id, row.created_at);
+      }
+    }
     const activeSet = new Set<string>(ACTIVE_COMPLAINT_STATUSES);
     const nowMs = Date.now();
 
@@ -62,6 +73,7 @@ export async function GET() {
     const categoryMap = new Map<string, number>();
     const blockMap = new Map<string, number>();
     const resolutionHours: number[] = [];
+    const ackHours: number[] = [];
 
     const workloadMap = new Map<
       string,
@@ -90,6 +102,15 @@ export async function GET() {
       blockMap.set(c.block, (blockMap.get(c.block) ?? 0) + 1);
 
       const isActive = activeSet.has(status);
+      const ackAt = firstAckByComplaint.get(c.id);
+      if (ackAt && c.created_at) {
+        const diffAckHours =
+          (new Date(ackAt).getTime() - new Date(c.created_at).getTime()) /
+          (1000 * 60 * 60);
+        if (diffAckHours >= 0) {
+          ackHours.push(diffAckHours);
+        }
+      }
       if (isActive) {
         active += 1;
         if (priority === "HIGH") high_priority_active += 1;
@@ -123,6 +144,13 @@ export async function GET() {
       }
     }
 
+    const avg_acknowledgement_hours =
+      ackHours.length > 0
+        ? Number(
+            (ackHours.reduce((sum, h) => sum + h, 0) / ackHours.length).toFixed(1)
+          )
+        : null;
+
     const avg_resolution_hours =
       resolutionHours.length > 0
         ? Number(
@@ -153,6 +181,7 @@ export async function GET() {
       by_block: Array.from(blockMap.entries())
         .map(([block, count]) => ({ block, count }))
         .sort((a, b) => a.block.localeCompare(b.block)),
+      avg_acknowledgement_hours,
       avg_resolution_hours,
       maintainer_workload: maintainers.map((m) => ({
         maintainer_id: m.id,
