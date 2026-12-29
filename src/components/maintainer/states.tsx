@@ -10,9 +10,9 @@ export function LoadingBlocks({ label }: { label: string }) {
   return (
     <div role="status" className="space-y-4">
       <span className="sr-only">{label}</span>
-      <div className="h-40 rounded-3xl bg-[#DCE4F0] motion-safe:animate-pulse" />
-      <div className="h-28 rounded-2xl bg-[#E1E8F2] motion-safe:animate-pulse" />
-      <div className="h-28 rounded-2xl bg-[#E1E8F2] motion-safe:animate-pulse" />
+      <div className="h-40 rounded-lg bg-[#E2E0DA] motion-safe:animate-pulse" />
+      <div className="h-28 rounded-lg bg-[#E1E8F2] motion-safe:animate-pulse" />
+      <div className="h-28 rounded-lg bg-[#E1E8F2] motion-safe:animate-pulse" />
     </div>
   );
 }

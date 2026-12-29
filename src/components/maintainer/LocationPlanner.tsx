@@ -16,11 +16,11 @@ const WINDOWS = 5;
 function Building({ group, now }: { group: BlockGroup; now: number }) {
   return (
     <span className="block w-full" aria-hidden="true">
-      <span className="mx-auto block h-1.5 w-10 rounded-t bg-[#7388A6]" />
-      <span className="block space-y-1 rounded-t-lg bg-[#142B50] p-2">
+      <span className="mx-auto block h-1.5 w-10 rounded-t bg-[#B5B2A8]" />
+      <span className="block space-y-1 rounded-t-lg bg-[#161618] p-2">
         {group.floors.map(({ floor, tasks }) => (
           <span key={floor} className="flex items-center gap-1.5">
-            <span className="w-5 text-left text-xs font-semibold text-blue-100">
+            <span className="w-5 text-left text-xs font-semibold text-[#B7C2C0]">
               {floor === 0 ? "G" : floor < 0 ? `B${-floor}` : floor}
             </span>
             <span className="grid flex-1 grid-cols-5 gap-1">
@@ -31,8 +31,8 @@ function Building({ group, now }: { group: BlockGroup; now: number }) {
                   return (
                     <span
                       key={i}
-                      className={`h-4 rounded-sm text-center text-[0.65rem] leading-4 font-bold text-[#142B50] ${
-                        hidden.some((t) => isLate(t, now)) ? "bg-rose-400" : "bg-[#BFD7F5]"
+                      className={`h-4 rounded-sm text-center text-[0.65rem] leading-4 font-bold text-[#161618] ${
+                        hidden.some((t) => isLate(t, now)) ? "bg-rose-400" : "bg-[#7FA6A2]"
                       }`}
                     >
                       +{hidden.length}
@@ -43,7 +43,7 @@ function Building({ group, now }: { group: BlockGroup; now: number }) {
                   <span
                     key={i}
                     className={`h-4 rounded-sm transition-colors ${
-                      !task ? "bg-white/12" : isLate(task, now) ? "bg-rose-400" : "bg-[#BFD7F5]"
+                      !task ? "bg-white/12" : isLate(task, now) ? "bg-rose-400" : "bg-[#7FA6A2]"
                     }`}
                   />
                 );
@@ -52,7 +52,7 @@ function Building({ group, now }: { group: BlockGroup; now: number }) {
           </span>
         ))}
       </span>
-      <span className="block h-1.5 rounded-b bg-[#1D4E89]" />
+      <span className="block h-1.5 rounded-b bg-[#1C4946]" />
     </span>
   );
 }
@@ -94,11 +94,11 @@ export function LocationPlanner({
             aria-pressed={g === active}
             aria-controls={panelId}
             onClick={() => setPicked(g.block)}
-            className="flex flex-col justify-end rounded-2xl bg-white p-3 text-left ring-1 ring-[#DCE4F0] transition-shadow hover:ring-2 hover:ring-[#7388A6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4E89] aria-pressed:ring-2 aria-pressed:ring-[#142B50] sm:p-4"
+            className="flex flex-col justify-end rounded-lg bg-white p-3 text-left ring-1 ring-[#E2E0DA] transition-shadow hover:ring-2 hover:ring-[#B5B2A8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1C4946] aria-pressed:ring-2 aria-pressed:ring-[#161618] sm:p-4"
           >
             <Building group={g} now={now} />
-            <span className="mt-3 text-base font-bold text-[#142B50]">Block {g.block}</span>
-            <span className="text-sm text-[#43536B]">
+            <span className="mt-3 text-base font-bold text-[#161618]">Block {g.block}</span>
+            <span className="text-sm text-[#5C5C62]">
               {count(g.tasks.length, "repair")}, {count(g.floors.length, "floor")}
             </span>
             {g.late > 0 || g.high > 0 ? (
@@ -112,12 +112,12 @@ export function LocationPlanner({
         ))}
       </div>
 
-      <p className="mt-3 text-sm text-[#43536B]">
+      <p className="mt-3 text-sm text-[#5C5C62]">
         Each lit window is one repair. Red means overdue.
       </p>
 
       {top.block !== active.block ? (
-        <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-[#E8EEF8] px-4 py-3 text-sm text-[#142B50]">
+        <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md bg-[#F0EFEA] px-4 py-3 text-sm text-[#161618]">
           <span>
             Your most urgent repair is elsewhere: {top.title}, {placeOf(top)}.
           </span>
@@ -133,13 +133,13 @@ export function LocationPlanner({
       ) : null}
 
       <section id={panelId} key={active.block} aria-label={`Block ${active.block} repairs`} className="mt-5">
-        <h3 className="flex items-center gap-2 text-lg font-bold text-[#142B50]">
-          <Building2 className="h-5 w-5 text-[#1D4E89]" aria-hidden="true" />
+        <h3 className="flex items-center gap-2 text-lg font-bold text-[#161618]">
+          <Building2 className="h-5 w-5 text-[#1C4946]" aria-hidden="true" />
           Block {active.block}, {count(active.tasks.length, "repair")}
         </h3>
         {active.floors.map(({ floor, tasks: onFloor }) => (
           <div key={floor} className="mt-4">
-            <h4 className="text-sm font-semibold text-[#43536B]">
+            <h4 className="text-sm font-semibold text-[#5C5C62]">
               {floorName(floor)}
               {onFloor.length > 1 ? `, ${onFloor.length} repairs in one stop` : ""}
             </h4>

@@ -10,7 +10,6 @@ import {
   LogOut,
   Megaphone,
   Menu,
-  ShieldCheck,
   Wrench,
   X,
 } from "lucide-react";
@@ -42,20 +41,20 @@ const NAV_ITEMS_BY_ROLE: Record<UserRole, NavItem[]> = {
 function NavIcon({ iconKey }: { iconKey: NavItem["iconKey"] }) {
   switch (iconKey) {
     case "complaints":
-      return <ClipboardList className="h-4 w-4 shrink-0" />;
+      return <ClipboardList className="h-4 w-4 shrink-0" strokeWidth={1.75} />;
     case "announcements":
-      return <Megaphone className="h-4 w-4 shrink-0" />;
+      return <Megaphone className="h-4 w-4 shrink-0" strokeWidth={1.75} />;
     case "tasks":
-      return <Wrench className="h-4 w-4 shrink-0" />;
+      return <Wrench className="h-4 w-4 shrink-0" strokeWidth={1.75} />;
     default:
-      return <LayoutDashboard className="h-4 w-4 shrink-0" />;
+      return <LayoutDashboard className="h-4 w-4 shrink-0" strokeWidth={1.75} />;
   }
 }
 
 const ROLE_BADGE_STYLES: Record<UserRole, string> = {
-  HOSTELLER: "bg-[#E8EEF8] text-[#142B50]",
-  WARDEN: "bg-amber-100 text-amber-900",
-  MAINTAINER: "bg-emerald-100 text-emerald-900",
+  HOSTELLER: "bg-[#EBF1F0] text-[#1C4946] border-[#C5D6D4]",
+  WARDEN: "bg-[#F6F2E9] text-[#72531F] border-[#E2D8C3]",
+  MAINTAINER: "bg-[#EDF4F0] text-[#25553F] border-[#C9DDD2]",
 };
 
 interface AppShellProps {
@@ -91,24 +90,35 @@ export function AppShell({
     }
   }
 
+  const initials = user.full_name
+    .split(" ")
+    .map((part) => part[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
   const sidebarContent = (
-    <div className="flex h-full flex-col bg-[#142B50] text-white">
+    <div className="flex h-full flex-col border-r border-[#E2E0DA] bg-white text-[#161618]">
       {/* Brand */}
-      <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
+      <div className="flex items-center justify-between border-b border-[#E2E0DA] px-4 py-4">
         <Link
           href={navItems[0]?.href ?? "/login"}
           className="flex items-center gap-2.5"
           onClick={() => setMobileOpen(false)}
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1D4E89] text-white shadow-sm ring-1 ring-white/15">
-            <ShieldCheck className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-base font-bold tracking-tight leading-none">
+          <span
+            className="flex h-7 w-7 items-center justify-center rounded-md bg-[#1C4946] font-mono text-[11px] font-semibold tracking-tight text-white"
+            aria-hidden="true"
+          >
+            HL
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold tracking-tight leading-none text-[#161618]">
               {APP_NAME}
             </p>
-            <p className="mt-0.5 text-[11px] text-blue-200">
-              Campus Maintenance
+            <p className="mt-0.5 text-[11px] text-[#85848A]">
+              Hostel Ops
             </p>
           </div>
         </Link>
@@ -116,40 +126,15 @@ export function AppShell({
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
-          className="rounded-lg p-1.5 text-blue-100 hover:bg-white/10 lg:hidden"
+          className="rounded-md p-1.5 text-[#5C5C62] hover:bg-[#F0EFEA] lg:hidden"
           aria-label="Close navigation menu"
         >
-          <X className="h-5 w-5" />
+          <X className="h-4 w-4" />
         </button>
       </div>
 
-      {/* Role indicator */}
-      <div className="px-4 pt-5 pb-2">
-        <div className="rounded-xl bg-white/8 px-3.5 py-3">
-          <div className="flex items-center justify-between gap-2">
-            <span className="truncate text-sm font-semibold text-white">
-              {user.full_name}
-            </span>
-          </div>
-          <div className="mt-1.5 flex flex-wrap items-center gap-2">
-            <span
-              className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${ROLE_BADGE_STYLES[user.role]}`}
-            >
-              {ROLE_LABELS[user.role]}
-            </span>
-            {user.department ? (
-              <span className="text-[11px] text-blue-200">{user.department}</span>
-            ) : user.room_number ? (
-              <span className="text-[11px] text-blue-200">
-                Room {user.room_number}
-              </span>
-            ) : null}
-          </div>
-        </div>
-      </div>
-
       {/* Navigation */}
-      <nav className="flex-1 space-y-1 px-3 py-3" aria-label="Main navigation">
+      <nav className="flex-1 space-y-0.5 px-2.5 py-3" aria-label="Main navigation">
         {navItems.map((item) => {
           const active =
             pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -158,28 +143,53 @@ export function AppShell({
               key={item.href}
               href={item.href}
               onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+              className={`relative flex items-center gap-2.5 rounded-md px-3 py-2 text-[13px] font-medium transition-colors ${
                 active
-                  ? "bg-[#1D4E89] text-white shadow-sm"
-                  : "text-blue-100 hover:bg-white/10 hover:text-white"
+                  ? "bg-[#F0EFEA] text-[#161618]"
+                  : "text-[#5C5C62] hover:bg-[#F6F5F1] hover:text-[#161618]"
               }`}
             >
-              <NavIcon iconKey={item.iconKey} />
-              <span>{item.label}</span>
+              {active && (
+                <span
+                  className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r bg-[#1C4946]"
+                  aria-hidden="true"
+                />
+              )}
+              <span className={active ? "text-[#1C4946]" : "text-[#85848A]"}>
+                <NavIcon iconKey={item.iconKey} />
+              </span>
+              <span className="truncate">{item.label}</span>
             </Link>
           );
         })}
       </nav>
 
-      {/* Sign out */}
-      <div className="border-t border-white/10 p-3">
+      {/* Account & Sign out */}
+      <div className="border-t border-[#E2E0DA] p-3">
+        <div className="mb-2 flex items-center gap-2.5 px-1">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F0EFEA] font-mono text-[11px] font-medium text-[#161618]">
+            {initials}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-semibold text-[#161618]">
+              {user.full_name}
+            </p>
+            <p className="truncate text-[11px] text-[#85848A]">
+              {user.department
+                ? user.department
+                : user.room_number
+                  ? `Room ${user.room_number}`
+                  : ROLE_LABELS[user.role]}
+            </p>
+          </div>
+        </div>
         <button
           type="button"
           onClick={handleLogout}
           disabled={loggingOut}
-          className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-medium text-blue-100 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-60"
+          className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-xs font-medium text-[#5C5C62] transition-colors hover:bg-[#F0EFEA] hover:text-[#161618] disabled:opacity-50"
         >
-          <LogOut className="h-4 w-4 shrink-0" />
+          <LogOut className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
           <span>{loggingOut ? "Signing out..." : "Sign out"}</span>
         </button>
       </div>
@@ -187,22 +197,22 @@ export function AppShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-[#F1F4F8]">
-      {/* Desktop sidebar */}
-      <aside className="hidden w-64 shrink-0 lg:block lg:sticky lg:top-0 lg:h-screen">
+    <div className="flex min-h-screen bg-[#F6F5F1] text-[#161618]">
+      {/* Slim 220px desktop rail */}
+      <aside className="hidden w-[220px] shrink-0 lg:block lg:sticky lg:top-0 lg:h-screen">
         {sidebarContent}
       </aside>
 
-      {/* Mobile drawer overlay */}
+      {/* Mobile drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <button
             type="button"
-            className="fixed inset-0 bg-[#0F1E36]/50 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#161618]/40"
             aria-label="Close menu backdrop"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 w-64 max-w-[80vw] shadow-xl">
+          <aside className="relative z-10 w-[220px] max-w-[82vw]">
             {sidebarContent}
           </aside>
         </div>
@@ -210,34 +220,33 @@ export function AppShell({
 
       {/* Main area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top bar */}
-        <header className="sticky top-0 z-30 border-b border-[#DCE4F0] bg-white/95 backdrop-blur">
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-            <div className="flex min-w-0 items-center gap-3">
+        <header className="sticky top-0 z-30 border-b border-[#E2E0DA] bg-white">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+            <div className="flex min-w-0 items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#DCE4F0] text-[#142B50] hover:bg-[#E8EEF8] lg:hidden"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-[#E2E0DA] text-[#161618] hover:bg-[#F0EFEA] lg:hidden"
                 aria-label="Open navigation menu"
               >
-                <Menu className="h-5 w-5" />
+                <Menu className="h-4 w-4" />
               </button>
               <div className="min-w-0">
-                <h1 className="truncate text-lg font-bold text-[#142B50] sm:text-xl">
-                  {pageTitle ?? `${ROLE_LABELS[user.role]} Portal`}
+                <h1 className="truncate text-base font-semibold tracking-tight text-[#161618] sm:text-lg">
+                  {pageTitle ?? ROLE_LABELS[user.role]}
                 </h1>
                 {pageSubtitle ? (
-                  <p className="truncate text-xs text-[#5B6B82] sm:text-sm">
+                  <p className="truncate text-xs text-[#5C5C62]">
                     {pageSubtitle}
                   </p>
                 ) : null}
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2.5">
+            <div className="flex shrink-0 items-center gap-2">
               {headerActions}
               <span
-                className={`hidden rounded-full px-2.5 py-1 text-xs font-semibold sm:inline-flex ${ROLE_BADGE_STYLES[user.role]}`}
+                className={`hidden rounded-md border px-2 py-0.5 text-[11px] font-medium sm:inline-flex ${ROLE_BADGE_STYLES[user.role]}`}
               >
                 {ROLE_LABELS[user.role]}
               </span>
@@ -245,15 +254,13 @@ export function AppShell({
           </div>
         </header>
 
-        {/* Page content */}
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 sm:py-6">
           {children}
         </main>
 
-        {/* Emergency disclaimer footer */}
-        <footer className="border-t border-[#DCE4F0] bg-white">
-          <div className="mx-auto flex max-w-7xl items-start gap-2.5 px-4 py-3.5 text-xs text-[#5B6B82] sm:items-center sm:px-6">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 sm:mt-0" />
+        <footer className="border-t border-[#E2E0DA] bg-[#F6F5F1]">
+          <div className="mx-auto flex max-w-6xl items-start gap-2 px-4 py-3 text-[11px] leading-4 text-[#85848A] sm:items-center sm:px-6">
+            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A6E26] sm:mt-0" />
             <p>{EMERGENCY_DISCLAIMER}</p>
           </div>
         </footer>

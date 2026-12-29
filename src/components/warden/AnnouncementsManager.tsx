@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AlertTriangle, Plus, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import type { AnnouncementAudience, AnnouncementView } from "@/types/hostelloop";
 import { EmptyState } from "@/components/shared/EmptyState";
 
@@ -83,91 +83,100 @@ export function AnnouncementsManager() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="flex justify-end">
-        <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-2 rounded-lg bg-[#142B50] px-4 py-2.5 text-sm font-semibold text-white">
-          <Plus className="h-4 w-4" /> New Announcement
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#1C4946] px-3.5 text-xs font-medium text-white hover:bg-[#153835]"
+        >
+          <Plus className="h-3.5 w-3.5" /> New notice
         </button>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{error}</div>
+        <div className="rounded-md border border-[#E3CCCC] border-l-2 border-l-[#8F3A3A] bg-[#F7EDED] px-3.5 py-2.5 text-xs text-[#722C2C]">{error}</div>
       )}
 
       {loading ? (
-        <div className="rounded-2xl border border-[#DCE4F0] bg-white p-8 text-sm text-[#5B6B82]">Loading announcements...</div>
+        <div className="rounded-lg border border-[#E2E0DA] bg-white p-8 text-xs text-[#5C5C62]">Loading notices…</div>
       ) : announcements.length === 0 ? (
         <EmptyState
-          icon={AlertTriangle}
-          title="No published announcements"
-          description="Create an announcement to share an update with the hostel community."
+          title="No published notices"
+          description="Publish an update for hostellers or staff."
         />
       ) : (
-        <div className="space-y-3">
+        <div className="divide-y divide-[#E2E0DA] overflow-hidden rounded-lg border border-[#E2E0DA] bg-white">
           {announcements.map((announcement) => (
-            <article key={announcement.id} className="rounded-2xl border border-[#DCE4F0] bg-white p-4">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="font-semibold text-[#142B50]">{announcement.title}</h2>
-                    {announcement.is_pinned && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Pinned</span>}
-                  </div>
-                  <p className="mt-1 text-xs text-[#5B6B82]">{announcement.category} • {announcement.audience} • {formatDate(announcement.created_at)}</p>
-                </div>
+            <article key={announcement.id} className="px-4 py-4 sm:px-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-sm font-semibold tracking-tight text-[#161618]">{announcement.title}</h2>
+                {announcement.is_pinned && (
+                  <span className="rounded border border-[#E2D8C3] bg-[#F6F2E9] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#72531F]">
+                    Pinned
+                  </span>
+                )}
               </div>
-              <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-[#24364F]">{announcement.body}</p>
-              {announcement.expires_at && <p className="mt-3 text-xs text-[#5B6B82]">Expires {formatDate(announcement.expires_at)}</p>}
+              <p className="mt-1 font-mono text-[11px] text-[#85848A]">
+                {announcement.category} · {announcement.audience} · {formatDate(announcement.created_at)}
+              </p>
+              <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#3F3F44]">{announcement.body}</p>
+              {announcement.expires_at && (
+                <p className="mt-2 font-mono text-[10px] text-[#85848A]">
+                  Expires {formatDate(announcement.expires_at)}
+                </p>
+              )}
             </article>
           ))}
         </div>
       )}
 
       {open && (
-        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-[#0F1E36]/50 p-0 sm:items-center sm:p-4">
+        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-[#161618]/45 p-0 sm:items-center sm:p-4">
           <button type="button" aria-label="Close announcement form" className="absolute inset-0" onClick={() => setOpen(false)} />
-          <form onSubmit={createAnnouncement} className="relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-2xl">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-[#142B50]">New Announcement</h2>
-              <button type="button" onClick={() => setOpen(false)} className="rounded-lg p-2 text-[#5B6B82] hover:bg-[#E8EEF8]" aria-label="Close">
-                <X className="h-5 w-5" />
+          <form onSubmit={createAnnouncement} className="relative z-10 max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-lg border border-[#E2E0DA] bg-white p-5 sm:rounded-lg">
+            <div className="flex items-center justify-between border-b border-[#E2E0DA] pb-3">
+              <h2 className="text-base font-semibold tracking-tight text-[#161618]">New notice</h2>
+              <button type="button" onClick={() => setOpen(false)} className="rounded-md p-1.5 text-[#5C5C62] hover:bg-[#F0EFEA]" aria-label="Close">
+                <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="mt-5 space-y-4">
-              <label className="block text-sm font-semibold text-[#24364F]">
+            <div className="mt-4 space-y-3.5">
+              <label className="block text-xs font-medium text-[#161618]">
                 Title
-                <input required minLength={3} maxLength={160} value={title} onChange={(event) => setTitle(event.target.value)} className="mt-2 h-10 w-full rounded-lg border border-[#C7D5E8] px-3 font-normal" />
+                <input required minLength={3} maxLength={160} value={title} onChange={(event) => setTitle(event.target.value)} className="mt-1 h-9 w-full rounded-md border border-[#E2E0DA] px-3 text-sm font-normal outline-none focus:border-[#1C4946]" />
               </label>
-              <label className="block text-sm font-semibold text-[#24364F]">
+              <label className="block text-xs font-medium text-[#161618]">
                 Body
-                <textarea required minLength={5} maxLength={3000} value={body} onChange={(event) => setBody(event.target.value)} className="mt-2 min-h-28 w-full rounded-lg border border-[#C7D5E8] px-3 py-2 font-normal" />
+                <textarea required minLength={5} maxLength={3000} value={body} onChange={(event) => setBody(event.target.value)} className="mt-1 min-h-24 w-full rounded-md border border-[#E2E0DA] px-3 py-2 text-sm font-normal outline-none focus:border-[#1C4946]" />
               </label>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="block text-sm font-semibold text-[#24364F]">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block text-xs font-medium text-[#161618]">
                   Audience
-                  <select value={audience} onChange={(event) => setAudience(event.target.value as AnnouncementAudience)} className="mt-2 h-10 w-full rounded-lg border border-[#C7D5E8] px-3 font-normal">
+                  <select value={audience} onChange={(event) => setAudience(event.target.value as AnnouncementAudience)} className="mt-1 h-9 w-full rounded-md border border-[#E2E0DA] bg-white px-2.5 text-sm font-normal">
                     <option value="ALL">Everyone</option>
                     <option value="HOSTELLER">Hostellers</option>
                     <option value="MAINTAINER">Maintainers</option>
                     <option value="WARDEN">Wardens</option>
                   </select>
                 </label>
-                <label className="block text-sm font-semibold text-[#24364F]">
+                <label className="block text-xs font-medium text-[#161618]">
                   Category
-                  <input required maxLength={60} value={category} onChange={(event) => setCategory(event.target.value)} className="mt-2 h-10 w-full rounded-lg border border-[#C7D5E8] px-3 font-normal" />
+                  <input required maxLength={60} value={category} onChange={(event) => setCategory(event.target.value)} className="mt-1 h-9 w-full rounded-md border border-[#E2E0DA] px-3 text-sm font-normal outline-none focus:border-[#1C4946]" />
                 </label>
               </div>
-              <label className="flex items-center gap-2 text-sm text-[#24364F]">
-                <input type="checkbox" checked={pinned} onChange={(event) => setPinned(event.target.checked)} className="h-4 w-4" />
-                Pin announcement
+              <label className="flex cursor-pointer items-center gap-2 text-xs text-[#161618]">
+                <input type="checkbox" checked={pinned} onChange={(event) => setPinned(event.target.checked)} className="h-4 w-4 accent-[#1C4946]" />
+                Pin notice
               </label>
-              <label className="block text-sm font-semibold text-[#24364F]">
-                Expires at (optional)
-                <input type="datetime-local" value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)} className="mt-2 h-10 w-full rounded-lg border border-[#C7D5E8] px-3 font-normal" />
+              <label className="block text-xs font-medium text-[#161618]">
+                Expires at <span className="font-normal text-[#85848A]">(optional)</span>
+                <input type="datetime-local" value={expiresAt} onChange={(event) => setExpiresAt(event.target.value)} className="mt-1 h-9 w-full rounded-md border border-[#E2E0DA] px-3 font-mono text-xs font-normal" />
               </label>
             </div>
-            <div className="mt-6 flex justify-end gap-2">
-              <button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-[#DCE4F0] px-4 py-2 text-sm font-semibold text-[#5B6B82]">Cancel</button>
-              <button type="submit" disabled={saving} className="rounded-lg bg-[#142B50] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">{saving ? "Publishing..." : "Publish"}</button>
+            <div className="mt-5 flex justify-end gap-2 border-t border-[#E2E0DA] pt-4">
+              <button type="button" onClick={() => setOpen(false)} className="h-9 rounded-md border border-[#E2E0DA] px-3.5 text-xs font-medium text-[#5C5C62] hover:bg-[#F0EFEA]">Cancel</button>
+              <button type="submit" disabled={saving} className="h-9 rounded-md bg-[#1C4946] px-4 text-xs font-medium text-white hover:bg-[#153835] disabled:opacity-60">{saving ? "Publishing…" : "Publish"}</button>
             </div>
           </form>
         </div>

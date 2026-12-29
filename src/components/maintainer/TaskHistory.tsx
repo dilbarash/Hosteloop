@@ -94,23 +94,23 @@ function Insights({ tasks, facts, now }: { tasks: ComplaintView[]; facts: FactsB
         <dl className="grid grid-cols-2 gap-x-6 gap-y-4">
           {stats.map(({ value, label }) => (
             <div key={label} className="flex flex-col-reverse justify-end">
-              <dt className="text-sm text-[#5B6B82]">{label}</dt>
-              <dd className="text-xl font-bold text-[#142B50]">{value}</dd>
+              <dt className="text-sm text-[#5C5C62]">{label}</dt>
+              <dd className="text-xl font-bold text-[#161618]">{value}</dd>
             </div>
           ))}
         </dl>
         <div>
-          <h3 className="text-sm font-semibold text-[#142B50]">Finished work by type</h3>
+          <h3 className="text-sm font-semibold text-[#161618]">Finished work by type</h3>
           <ul className="mt-2 space-y-2 text-sm">
             {counts.map(({ category, count }) => (
               <li key={category}>
-                <span className="flex justify-between text-[#43536B]">
+                <span className="flex justify-between text-[#5C5C62]">
                   {category}
-                  <span className="font-semibold text-[#142B50]">{count}</span>
+                  <span className="font-semibold text-[#161618]">{count}</span>
                 </span>
-                <span className="mt-1 block h-2 rounded-full bg-[#E8EEF8]" aria-hidden="true">
+                <span className="mt-1 block h-2 rounded-full bg-[#F0EFEA]" aria-hidden="true">
                   <span
-                    className="block h-2 rounded-full bg-[#1D4E89]"
+                    className="block h-2 rounded-full bg-[#1C4946]"
                     style={{ width: `${(count / most) * 100}%` }}
                   />
                 </span>
@@ -204,7 +204,7 @@ export function TaskHistory({ userId }: { userId: string }) {
       <label className="relative block">
         <span className="sr-only">Search completed tasks</span>
         <Search
-          className="absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-[#5B6B82]"
+          className="absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-[#5C5C62]"
           aria-hidden="true"
         />
         <input
@@ -248,7 +248,7 @@ export function TaskHistory({ userId }: { userId: string }) {
         ))}
       </div>
 
-      <p aria-live="polite" className="mt-5 text-sm text-[#43536B]">
+      <p aria-live="polite" className="mt-5 text-sm text-[#5C5C62]">
         {rows.length} completed {rows.length === 1 ? "task" : "tasks"}.
         {period.days !== null && uncheckedWithin(finished, facts, period.days, now) > 0
           ? ` ${uncheckedWithin(finished, facts, period.days, now)} more may belong here once their repair dates load.`
@@ -276,7 +276,7 @@ export function TaskHistory({ userId }: { userId: string }) {
             }
           />
         ) : (
-          <ul className="divide-y divide-[#E8EEF8] rounded-2xl bg-white ring-1 ring-[#DCE4F0]">
+          <ul className="divide-y divide-[#F0EFEA] rounded-lg bg-white ring-1 ring-[#E2E0DA]">
             {rows.map((t) => {
               const Icon = CATEGORY_ICONS[t.category];
               const done = completion(t, facts);
@@ -286,29 +286,29 @@ export function TaskHistory({ userId }: { userId: string }) {
                   <Link
                     href={`/maintainer/tasks/${t.id}`}
                     onClick={() => rememberList("Task history")}
-                    className="group flex items-start gap-3.5 p-4 transition-colors hover:bg-[#F7F9FC] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1D4E89] sm:p-5"
+                    className="group flex items-start gap-3.5 p-4 transition-colors hover:bg-[#F7F9FC] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#1C4946] sm:p-5"
                   >
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E8EEF8] text-[#1D4E89]">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-[#F0EFEA] text-[#1C4946]">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-                        <span className="font-semibold break-words text-[#142B50]">{t.title}</span>
+                        <span className="font-semibold break-words text-[#161618]">{t.title}</span>
                         <StatusBadge status={t.status} />
                       </span>
-                      <span className="mt-1 block text-sm text-[#43536B]">
+                      <span className="mt-1 block text-sm text-[#5C5C62]">
                         {t.ticket_code}, {placeOf(t)}
                       </span>
                       {t.resolution_remarks ? (
-                        <span className="mt-1.5 line-clamp-2 text-sm break-words text-[#0F1E36]">
+                        <span className="mt-1.5 line-clamp-2 text-sm break-words text-[#161618]">
                           {t.resolution_remarks}
                         </span>
                       ) : null}
-                      <span className="mt-1.5 block text-sm text-[#5B6B82]">
+                      <span className="mt-1.5 block text-sm text-[#5C5C62]">
                         {done.exact ? "Completed" : "Last changed"} {formatDate(done.at)}.
                         {t.closed_at ? ` Closed ${formatDate(t.closed_at)}.` : ""}
                       </span>
-                      <span className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-[#142B50]">
+                      <span className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-[#161618]">
                         {known?.hasRepairPhoto ? (
                           <span className="inline-flex items-center gap-1">
                             <Camera className="h-3.5 w-3.5" aria-hidden="true" />
@@ -323,7 +323,7 @@ export function TaskHistory({ userId }: { userId: string }) {
                         ) : null}
                       </span>
                     </span>
-                    <ChevronRight className="mt-3 h-5 w-5 shrink-0 text-[#5B6B82]" aria-hidden="true" />
+                    <ChevronRight className="mt-3 h-5 w-5 shrink-0 text-[#5C5C62]" aria-hidden="true" />
                   </Link>
                 </li>
               );

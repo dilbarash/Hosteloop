@@ -1,15 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import {
-  AlertCircle,
-  ArrowLeft,
-  Building2,
-  Clock,
-  Lock,
-  ShieldCheck,
-  Tag,
-  Users,
-} from "lucide-react";
+import { AlertCircle, ArrowLeft, Lock } from "lucide-react";
 import { LifecycleStepper } from "@/components/shared/LifecycleStepper";
 import { PriorityBadge } from "@/components/shared/PriorityBadge";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -31,27 +22,26 @@ function formatTimestamp(iso: string): string {
 
 function TrackHeader() {
   return (
-    <header className="border-b border-[#DCE4F0] bg-white">
-      <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-        <Link href="/login" className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#142B50] text-white">
-            <ShieldCheck className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-sm font-bold leading-none text-[#142B50]">
-              {APP_NAME}
-            </p>
-            <p className="mt-0.5 text-[11px] text-[#5B6B82]">
-              Public Ticket Tracker
-            </p>
-          </div>
+    <header className="border-b border-[#E2E0DA] bg-white">
+      <div className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <Link href="/login" className="flex items-center gap-2">
+          <span
+            className="flex h-6 w-6 items-center justify-center rounded-md bg-[#1C4946] font-mono text-[10px] font-semibold text-white"
+            aria-hidden="true"
+          >
+            HL
+          </span>
+          <span className="text-sm font-semibold tracking-tight text-[#161618]">
+            {APP_NAME}
+          </span>
+          <span className="text-xs text-[#85848A]">/ Track</span>
         </Link>
 
         <Link
           href="/login"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#C6D4EC] bg-[#E8EEF8] px-3 py-1.5 text-xs font-semibold text-[#142B50] transition-colors hover:bg-[#dce6f5]"
+          className="inline-flex items-center gap-1 rounded-md border border-[#E2E0DA] bg-white px-2.5 py-1.5 text-xs font-medium text-[#161618] transition-colors hover:bg-[#F0EFEA]"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-3 w-3" />
           Sign in
         </Link>
       </div>
@@ -61,9 +51,9 @@ function TrackHeader() {
 
 function TrackFooter() {
   return (
-    <footer className="border-t border-[#DCE4F0] bg-white">
-      <div className="mx-auto flex max-w-3xl items-start gap-2.5 px-4 py-3.5 text-xs text-[#5B6B82] sm:items-center sm:px-6">
-        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 sm:mt-0" />
+    <footer className="border-t border-[#E2E0DA] bg-[#F6F5F1]">
+      <div className="mx-auto flex max-w-2xl items-start gap-2 px-4 py-3 text-[11px] leading-4 text-[#85848A] sm:items-center sm:px-6">
+        <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#9A6E26] sm:mt-0" />
         <p>{EMERGENCY_DISCLAIMER}</p>
       </div>
     </footer>
@@ -84,22 +74,18 @@ async function TrackContent({ params }: TrackPageProps) {
 
   if (loadError) {
     return (
-      <div className="rounded-2xl border border-rose-200 bg-white p-6 text-center shadow-xs sm:p-8">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-rose-50 text-rose-600">
-          <AlertCircle className="h-6 w-6" />
-        </div>
-        <h1 className="text-lg font-bold text-[#142B50]">
-          Unable to load ticket status
-        </h1>
-        <p className="mx-auto mt-1.5 max-w-md text-sm text-[#5B6B82]">
-          We could not fetch live tracking data right now. Please try again in a
-          moment or sign in to HostelLoop.
+      <div className="rounded-lg border border-[#E2E0DA] bg-white p-6 text-center">
+        <p className="text-sm font-semibold text-[#161618]">
+          Unable to load ticket
+        </p>
+        <p className="mx-auto mt-1 max-w-sm text-xs text-[#5C5C62]">
+          Live status could not be fetched right now. Try again shortly.
         </p>
         <Link
           href="/login"
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#142B50] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4E89]"
+          className="mt-4 inline-flex rounded-md bg-[#1C4946] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#153835]"
         >
-          Go to HostelLoop Login
+          Sign in
         </Link>
       </div>
     );
@@ -107,26 +93,23 @@ async function TrackContent({ params }: TrackPageProps) {
 
   if (!result || result.status !== "ok") {
     return (
-      <div className="rounded-2xl border border-[#DCE4F0] bg-white p-6 text-center shadow-xs sm:p-8">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#E8EEF8] text-[#1D4E89]">
-          <Lock className="h-6 w-6" />
-        </div>
-        <h1 className="text-lg font-bold text-[#142B50]">
+      <div className="rounded-lg border border-[#E2E0DA] bg-white p-6 text-center">
+        <Lock className="mx-auto mb-2.5 h-5 w-5 text-[#85848A]" />
+        <h1 className="text-sm font-semibold text-[#161618]">
           Ticket not available publicly
         </h1>
-        <p className="mx-auto mt-1.5 max-w-md text-sm text-[#5B6B82]">
-          No public maintenance ticket matches{" "}
-          <span className="font-mono font-semibold text-[#142B50]">
+        <p className="mx-auto mt-1.5 max-w-sm text-xs leading-5 text-[#5C5C62]">
+          No public ticket matches{" "}
+          <span className="font-mono font-medium text-[#161618]">
             {decodeURIComponent(ticketCode).toUpperCase()}
           </span>
-          . Sensitive safety or security complaints are never displayed on
-          public tracking links.
+          . Sensitive safety or security reports are never shown here.
         </p>
         <Link
           href="/login"
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#142B50] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1D4E89]"
+          className="mt-4 inline-flex rounded-md bg-[#1C4946] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#153835]"
         >
-          Sign in to HostelLoop
+          Go to sign in
         </Link>
       </div>
     );
@@ -135,146 +118,123 @@ async function TrackContent({ params }: TrackPageProps) {
   const { ticket } = result;
 
   return (
-    <div className="space-y-4">
-      {/* Privacy Notice */}
-      <div className="flex items-start gap-2.5 rounded-2xl border border-[#C6D4EC] bg-[#E8EEF8] px-4 py-3 text-xs text-[#142B50] sm:text-sm">
-        <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#1D4E89]" />
-        <p>
-          <span className="font-semibold">Read-only shared status.</span> For
-          resident privacy, reporter name, email, room number, staff identity,
-          descriptions, and internal comments are hidden on public links.
-        </p>
-      </div>
-
-      {/* Main Ticket Card */}
-      <section className="rounded-2xl border border-[#DCE4F0] bg-white p-5 shadow-xs sm:p-6">
+    <div className="overflow-hidden rounded-lg border border-[#E2E0DA] bg-white">
+      {/* Receipt Header */}
+      <div className="border-b border-[#E2E0DA] px-5 py-5 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="rounded-md bg-[#142B50] px-2.5 py-1 font-mono text-xs font-semibold text-white">
+          <span className="font-mono text-lg font-semibold tracking-tight text-[#161618]">
             {ticket.ticket_code}
           </span>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <StatusBadge status={ticket.status} />
             <PriorityBadge priority={ticket.priority} />
           </div>
         </div>
-
-        <h1 className="mt-3 text-lg font-bold leading-snug text-[#142B50] sm:text-xl">
+        <h1 className="mt-2.5 text-base font-semibold tracking-tight text-[#161618] sm:text-lg">
           {ticket.title}
         </h1>
+      </div>
 
-        {/* Safe public metadata grid */}
-        <dl className="mt-5 grid grid-cols-2 gap-3 rounded-xl border border-[#E8EEF8] bg-[#F8FAFC] p-4 sm:grid-cols-4">
-          <div className="space-y-0.5">
-            <dt className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-[#5B6B82]">
-              <Tag className="h-3.5 w-3.5 text-[#1D4E89]" />
-              Category
-            </dt>
-            <dd className="text-sm font-semibold text-[#142B50]">
-              {ticket.category}
-            </dd>
-          </div>
-
-          <div className="space-y-0.5">
-            <dt className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-[#5B6B82]">
-              <Building2 className="h-3.5 w-3.5 text-[#1D4E89]" />
-              Location
-            </dt>
-            <dd className="text-sm font-semibold text-[#142B50]">
-              Block {ticket.block} &bull; Floor {ticket.floor}
-            </dd>
-          </div>
-
-          <div className="space-y-0.5">
-            <dt className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-[#5B6B82]">
-              <Users className="h-3.5 w-3.5 text-[#1D4E89]" />
-              Affected
-            </dt>
-            <dd className="text-sm font-semibold text-[#142B50]">
-              {ticket.affected_count}{" "}
-              {ticket.affected_count === 1 ? "resident" : "residents"}
-            </dd>
-          </div>
-
-          <div className="space-y-0.5">
-            <dt className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-[#5B6B82]">
-              <Clock className="h-3.5 w-3.5 text-[#1D4E89]" />
-              Last Updated
-            </dt>
-            <dd className="text-xs font-semibold leading-snug text-[#142B50]">
-              {formatTimestamp(ticket.updated_at)}
-            </dd>
-          </div>
-        </dl>
-
-        {/* Lifecycle Stepper */}
-        <div className="mt-6 border-t border-[#E8EEF8] pt-5">
-          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-[#5B6B82]">
-            Live Lifecycle Progress
-          </h2>
-          <LifecycleStepper status={ticket.status} />
+      {/* Receipt Metadata Strip */}
+      <dl className="grid grid-cols-2 divide-x divide-y divide-[#E2E0DA] border-b border-[#E2E0DA] bg-[#F6F5F1]/60 text-xs sm:grid-cols-4 sm:divide-y-0">
+        <div className="px-4 py-3 sm:px-5">
+          <dt className="text-[10px] font-medium uppercase tracking-wider text-[#85848A]">
+            Category
+          </dt>
+          <dd className="mt-1 font-medium text-[#161618]">{ticket.category}</dd>
         </div>
-      </section>
+        <div className="px-4 py-3 sm:px-5">
+          <dt className="text-[10px] font-medium uppercase tracking-wider text-[#85848A]">
+            Location
+          </dt>
+          <dd className="mt-1 font-mono font-medium text-[#161618]">
+            {ticket.block} · F{ticket.floor}
+          </dd>
+        </div>
+        <div className="px-4 py-3 sm:px-5">
+          <dt className="text-[10px] font-medium uppercase tracking-wider text-[#85848A]">
+            Affected
+          </dt>
+          <dd className="mt-1 font-mono font-medium text-[#161618]">
+            {ticket.affected_count} {ticket.affected_count === 1 ? "resident" : "residents"}
+          </dd>
+        </div>
+        <div className="px-4 py-3 sm:px-5">
+          <dt className="text-[10px] font-medium uppercase tracking-wider text-[#85848A]">
+            Updated
+          </dt>
+          <dd className="mt-1 font-mono text-[11px] font-medium text-[#161618]">
+            {formatTimestamp(ticket.updated_at)}
+          </dd>
+        </div>
+      </dl>
 
-      {/* Public Milestones Timeline */}
-      <section className="rounded-2xl border border-[#DCE4F0] bg-white p-5 shadow-xs sm:p-6">
+      {/* Stepper */}
+      <div className="border-b border-[#E2E0DA] px-5 py-5 sm:px-6">
+        <p className="mb-3 text-[10px] font-medium uppercase tracking-wider text-[#85848A]">
+          Progress
+        </p>
+        <LifecycleStepper status={ticket.status} />
+      </div>
+
+      {/* Milestones */}
+      <div className="px-5 py-5 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-[#142B50]">
-            Status Milestones
-          </h2>
-          <span className="text-xs text-[#5B6B82]">
+          <p className="text-[10px] font-medium uppercase tracking-wider text-[#85848A]">
+            Timeline
+          </p>
+          <span className="font-mono text-[11px] text-[#85848A]">
             Opened {formatTimestamp(ticket.created_at)}
           </span>
         </div>
 
         {ticket.milestones.length === 0 ? (
-          <p className="mt-4 text-sm text-[#5B6B82]">
-            No public milestones recorded yet.
-          </p>
+          <p className="mt-3 text-xs text-[#5C5C62]">No milestones recorded yet.</p>
         ) : (
-          <ol className="mt-4 space-y-3 border-l-2 border-[#DCE4F0] pl-4">
+          <ol className="mt-3 divide-y divide-[#E2E0DA]">
             {ticket.milestones.map((milestone) => (
-              <li key={milestone.id} className="relative">
-                <span
-                  className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#1D4E89]"
-                  aria-hidden="true"
-                />
-                <p className="text-sm font-medium text-[#142B50]">
-                  {milestone.label}
-                </p>
-                <p className="text-xs text-[#5B6B82]">
+              <li
+                key={milestone.id}
+                className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+              >
+                <span className="text-sm text-[#161618]">{milestone.label}</span>
+                <span className="shrink-0 font-mono text-[11px] text-[#85848A]">
                   {formatTimestamp(milestone.created_at)}
-                </p>
+                </span>
               </li>
             ))}
           </ol>
         )}
+      </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E8EEF8] pt-4">
-          <p className="text-xs text-[#5B6B82]">
-            Affected by this issue? Sign in to add your support (&ldquo;I have
-            this issue too&rdquo;) instead of opening a duplicate ticket.
-          </p>
-          <Link
-            href="/login"
-            className="inline-flex shrink-0 items-center rounded-lg bg-[#142B50] px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1D4E89]"
-          >
-            Sign in to HostelLoop
-          </Link>
-        </div>
-      </section>
+      {/* Quiet Privacy Footer */}
+      <div className="flex flex-col gap-3 border-t border-dashed border-[#D5D3CB] bg-[#F6F5F1] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p className="flex items-start gap-2 text-[11px] leading-4 text-[#5C5C62]">
+          <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#85848A]" />
+          <span>
+            Read-only receipt. Reporter name, room number, staff identity, and internal notes are hidden.
+          </span>
+        </p>
+        <Link
+          href="/login"
+          className="inline-flex shrink-0 items-center justify-center rounded-md bg-[#1C4946] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#153835]"
+        >
+          Sign in to support
+        </Link>
+      </div>
     </div>
   );
 }
 
 export default function TrackTicketPage(props: TrackPageProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-[#F1F4F8]">
+    <div className="flex min-h-screen flex-col bg-[#F6F5F1] text-[#161618]">
       <TrackHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
         <Suspense
           fallback={
-            <div className="rounded-2xl border border-[#DCE4F0] bg-white p-8 text-center text-sm text-[#5B6B82]">
-              Loading live ticket status...
+            <div className="rounded-lg border border-[#E2E0DA] bg-white p-8 text-center text-xs text-[#5C5C62]">
+              Loading ticket receipt…
             </div>
           }
         >

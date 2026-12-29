@@ -11,11 +11,11 @@ import {
 } from "lucide-react";
 
 const items = [
-  { href: "/warden", label: "Dashboard", icon: LayoutDashboard, exact: true },
+  { href: "/warden", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/warden/complaints", label: "Complaints", icon: ClipboardList, exact: false },
   { href: "/warden/assignments", label: "Assignments", icon: Wrench, exact: false },
   { href: "/warden/analytics", label: "Analytics", icon: BarChart3, exact: false },
-  { href: "/warden/announcements", label: "Announcements", icon: Megaphone, exact: false },
+  { href: "/warden/announcements", label: "Notices", icon: Megaphone, exact: false },
 ] as const;
 
 export function WardenNav() {
@@ -23,7 +23,7 @@ export function WardenNav() {
 
   return (
     <nav
-      className="mb-6 flex gap-2 overflow-x-auto border-b border-[#DCE4F0] pb-3"
+      className="mb-5 flex gap-1 overflow-x-auto border-b border-[#E2E0DA]"
       aria-label="Warden portal"
     >
       {items.map((item) => {
@@ -35,13 +35,13 @@ export function WardenNav() {
           <Link
             key={item.href}
             href={item.href}
-            className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium ${
+            className={`-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
               active
-                ? "bg-[#142B50] text-white"
-                : "bg-white text-[#5B6B82] ring-1 ring-[#DCE4F0] hover:bg-[#E8EEF8]"
+                ? "border-[#1C4946] text-[#161618]"
+                : "border-transparent text-[#5C5C62] hover:text-[#161618]"
             }`}
           >
-            <Icon className="h-4 w-4" />
+            <Icon className="h-3.5 w-3.5" />
             {item.label}
           </Link>
         );

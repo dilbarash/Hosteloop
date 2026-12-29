@@ -88,14 +88,14 @@ export function PhotoField({
     />
   );
   const pickClass =
-    "relative cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#1D4E89]";
+    "relative cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#1C4946]";
 
   return (
     <div>
       <span className={labelClass}>Work photo (optional)</span>
-      <div className="mt-1.5 rounded-xl border-2 border-dashed border-[#7388A6] bg-[#F7F9FC]">
+      <div className="mt-1.5 rounded-md border-2 border-dashed border-[#B5B2A8] bg-[#F7F9FC]">
         {photo.status === "preparing" ? (
-          <p role="status" className="flex items-center justify-center gap-2 px-4 py-9 text-sm text-[#43536B]">
+          <p role="status" className="flex items-center justify-center gap-2 px-4 py-9 text-sm text-[#5C5C62]">
             <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />
             Preparing photo…
           </p>
@@ -103,7 +103,7 @@ export function PhotoField({
           <div className="flex items-center gap-4 p-3">
             <PhotoPreview file={photo.file} className="h-24 w-24 shrink-0 rounded-lg" />
             <div className="min-w-0">
-              <p className="text-sm font-medium text-[#142B50]">Photo ready</p>
+              <p className="text-sm font-medium text-[#161618]">Photo ready</p>
               <div className="mt-1 flex flex-wrap gap-x-5">
                 <label className={`${textLink} ${pickClass} inline-flex min-h-11 items-center`}>
                   Replace
@@ -116,10 +116,10 @@ export function PhotoField({
             </div>
           </div>
         ) : (
-          <label className={`${pickClass} flex flex-col items-center gap-1.5 rounded-xl px-4 py-6 text-center text-sm`}>
-            <Camera className="h-7 w-7 text-[#1D4E89]" aria-hidden="true" />
-            <span className="font-semibold text-[#142B50]">Take or choose a photo</span>
-            <span className="text-[#5B6B82]">JPEG, PNG or WebP. Avoid faces and personal details.</span>
+          <label className={`${pickClass} flex flex-col items-center gap-1.5 rounded-md px-4 py-6 text-center text-sm`}>
+            <Camera className="h-7 w-7 text-[#1C4946]" aria-hidden="true" />
+            <span className="font-semibold text-[#161618]">Take or choose a photo</span>
+            <span className="text-[#5C5C62]">JPEG, PNG or WebP. Avoid faces and personal details.</span>
             {input}
           </label>
         )}

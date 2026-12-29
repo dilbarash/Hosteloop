@@ -17,13 +17,13 @@ function Side({ title, note, url, alt, empty }: {
   return (
     <figure className="min-w-0">
       <figcaption>
-        <span className="block font-semibold text-[#142B50]">{title}</span>
-        <span className="block text-sm text-[#5B6B82]">{note}</span>
+        <span className="block font-semibold text-[#161618]">{title}</span>
+        <span className="block text-sm text-[#5C5C62]">{note}</span>
       </figcaption>
       {url ? (
         <TicketPhoto key={url} url={url} alt={alt} />
       ) : (
-        <div className="mt-2 flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-2xl bg-[#F1F4F8] p-4 text-center text-sm text-[#5B6B82]">
+        <div className="mt-2 flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-lg bg-[#F6F5F1] p-4 text-center text-sm text-[#5C5C62]">
           <ImageOff className="h-6 w-6" aria-hidden="true" />
           {empty}
         </div>
@@ -80,21 +80,21 @@ export function Evidence({ task }: { task: ComplaintDetailView }) {
         task.photo_url ? (
           <div className="mt-3 sm:max-w-sm">{before}</div>
         ) : (
-          <p className="mt-2 flex items-center gap-2 text-sm text-[#5B6B82]">
+          <p className="mt-2 flex items-center gap-2 text-sm text-[#5C5C62]">
             <ImageOff className="h-4 w-4" aria-hidden="true" />
             The student didn&apos;t add a photo.
           </p>
         )
       ) : (
         <>
-          <div role="group" aria-label="Photo to show" className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-[#E8EEF8] p-1 sm:hidden">
+          <div role="group" aria-label="Photo to show" className="mt-3 grid grid-cols-2 gap-1 rounded-md bg-[#F0EFEA] p-1 sm:hidden">
             {(["before", "after"] as const).map((key) => (
               <button
                 key={key}
                 type="button"
                 aria-pressed={side === key}
                 onClick={() => setSide(key)}
-                className="min-h-11 rounded-lg text-sm font-semibold text-[#43536B] transition-colors focus-visible:outline-2 focus-visible:outline-[#1D4E89] aria-pressed:bg-white aria-pressed:text-[#142B50]"
+                className="min-h-11 rounded-lg text-sm font-semibold text-[#5C5C62] transition-colors focus-visible:outline-2 focus-visible:outline-[#1C4946] aria-pressed:bg-white aria-pressed:text-[#161618]"
               >
                 {key === "before" ? "Before" : "After"}
               </button>
@@ -112,15 +112,15 @@ export function Evidence({ task }: { task: ComplaintDetailView }) {
               />
             </div>
           </div>
-          <p className="mt-3 max-w-prose text-sm break-words whitespace-pre-line text-[#0F1E36]">
+          <p className="mt-3 max-w-prose text-sm break-words whitespace-pre-line text-[#161618]">
             {attempt.remarks}
           </p>
         </>
       )}
 
       {progress.length > 0 ? (
-        <details className="mt-4 border-t border-[#E8EEF8] pt-2">
-          <summary className="min-h-11 cursor-pointer rounded py-2.5 text-sm font-semibold text-[#1D4E89] focus-visible:outline-2 focus-visible:outline-[#1D4E89]">
+        <details className="mt-4 border-t border-[#F0EFEA] pt-2">
+          <summary className="min-h-11 cursor-pointer rounded py-2.5 text-sm font-semibold text-[#1C4946] focus-visible:outline-2 focus-visible:outline-[#1C4946]">
             Photos taken during the work ({progress.length})
           </summary>
           <div className="mt-2 grid gap-5 sm:grid-cols-2">

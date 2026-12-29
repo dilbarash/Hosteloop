@@ -175,7 +175,7 @@ export function TaskBoard({ userId }: { userId: string }) {
         <label className="relative block flex-1">
           <span className="sr-only">Search your tasks</span>
           <Search
-            className="absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-[#5B6B82]"
+            className="absolute top-1/2 left-3.5 h-5 w-5 -translate-y-1/2 text-[#5C5C62]"
             aria-hidden="true"
           />
           <input
@@ -217,7 +217,7 @@ export function TaskBoard({ userId }: { userId: string }) {
       </div>
 
       {showFilters ? (
-        <div className="hl-rise mt-3 rounded-2xl bg-white p-4 ring-1 ring-[#DCE4F0] sm:p-5">
+        <div className="hl-rise mt-3 rounded-lg bg-white p-4 ring-1 ring-[#E2E0DA] sm:p-5">
           <div role="group" aria-label="Show only" className="flex flex-wrap gap-2">
             {ONLY.map((o) => (
               <button
@@ -256,7 +256,7 @@ export function TaskBoard({ userId }: { userId: string }) {
       ) : null}
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <p aria-live="polite" className="text-sm text-[#43536B]">
+        <p aria-live="polite" className="text-sm text-[#5C5C62]">
           {rows.length} {rows.length === 1 ? "task" : "tasks"}
           {narrowed ? (
             <>
@@ -270,7 +270,7 @@ export function TaskBoard({ userId }: { userId: string }) {
         </p>
         <div className="flex flex-wrap items-center gap-2">
           {byPlace ? null : (
-            <label className="flex items-center gap-2 text-sm text-[#43536B]">
+            <label className="flex items-center gap-2 text-sm text-[#5C5C62]">
               Sort
               <select
                 value={sort}
@@ -333,9 +333,9 @@ export function TaskBoard({ userId }: { userId: string }) {
                 <TaskCard key={t.id} task={t} facts={facts} now={now} index={i} compact={preferences.compact} />
               ))}
             </ul>
-            <div className="hidden overflow-x-auto rounded-2xl bg-white ring-1 ring-[#DCE4F0] lg:block">
+            <div className="hidden overflow-x-auto rounded-lg bg-white ring-1 ring-[#E2E0DA] lg:block">
               <table className="w-full text-left text-sm">
-                <thead className="bg-[#E8EEF8] text-[#142B50]">
+                <thead className="bg-[#F0EFEA] text-[#161618]">
                   <tr>
                     {["Task", "Location", "Priority", "Status", "Due"].map((h) => (
                       <th key={h} scope="col" className="px-5 py-3 font-semibold">
@@ -344,7 +344,7 @@ export function TaskBoard({ userId }: { userId: string }) {
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E8EEF8]">
+                <tbody className="divide-y divide-[#F0EFEA]">
                   {rows.map((t) => (
                     <tr key={t.id} className="align-top transition-colors hover:bg-[#F7F9FC]">
                       <td className={`max-w-xs px-5 ${preferences.compact ? "py-2.5" : "py-4"}`}>
@@ -355,11 +355,11 @@ export function TaskBoard({ userId }: { userId: string }) {
                         >
                           {t.title}
                         </Link>
-                        <span className="mt-1 block text-xs text-[#5B6B82]">
+                        <span className="mt-1 block text-xs text-[#5C5C62]">
                           {t.ticket_code}, {t.category}
                         </span>
                       </td>
-                      <td className="px-5 py-4 text-[#43536B]">{placeOf(t)}</td>
+                      <td className="px-5 py-4 text-[#5C5C62]">{placeOf(t)}</td>
                       <td className="px-5 py-4">
                         <PriorityBadge priority={t.priority} />
                       </td>
@@ -369,7 +369,7 @@ export function TaskBoard({ userId }: { userId: string }) {
                           <Flags task={t} facts={facts} />
                         </span>
                       </td>
-                      <td className="px-5 py-4 text-[#43536B]">
+                      <td className="px-5 py-4 text-[#5C5C62]">
                         <DueText task={t} facts={facts} now={now} />
                       </td>
                     </tr>

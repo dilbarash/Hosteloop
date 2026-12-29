@@ -23,8 +23,8 @@ export default function HomePage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#F1F4F8] text-sm text-[#5B6B82]">
-          Redirecting to HostelLoop...
+        <div className="flex min-h-screen items-center justify-center bg-[#F6F5F1] text-xs font-medium text-[#5C5C62]">
+          Loading HostelLoop…
         </div>
       }
     >

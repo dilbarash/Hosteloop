@@ -4,12 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
-  AlertTriangle,
   ArrowRight,
-  Bell,
-  Building2,
   Check,
-  CheckCircle2,
   ClipboardList,
   Copy,
   Droplets,
@@ -22,19 +18,15 @@ import {
   Lock,
   LogOut,
   Megaphone,
-  MessageSquare,
   Plus,
   RefreshCw,
   RotateCcw,
   Search,
-  Send,
-  ShieldAlert,
   Sparkles,
   ThumbsUp,
   User,
   Users,
   Wifi,
-  Wrench,
   X,
   Zap,
 } from "lucide-react";
@@ -108,8 +100,8 @@ const CATEGORY_ICON_MAP: Record<
 
 const STATUS_PILLS: Array<{ key: MyStatusPill; label: string }> = [
   { key: "ALL", label: "All" },
-  { key: "IN_PROGRESS", label: "In Progress" },
-  { key: "AWAITING_VERIFICATION", label: "Awaiting Verification" },
+  { key: "IN_PROGRESS", label: "In progress" },
+  { key: "AWAITING_VERIFICATION", label: "Awaiting verify" },
   { key: "CLOSED", label: "Closed" },
   { key: "REOPENED", label: "Reopened" },
 ];
@@ -175,6 +167,10 @@ function formatShortDate(iso: string) {
   }).format(d);
 }
 
+function formatLocationCode(block: string, floor: number, room?: string) {
+  return room ? `${block} · F${floor} · ${room}` : `${block} · F${floor}`;
+}
+
 interface CombinedTimelineEntry {
   id: string;
   kind: "ACTIVITY" | "UPDATE";
@@ -211,7 +207,7 @@ function buildCombinedTimeline(detail: ComplaintDetailView): CombinedTimelineEnt
     entries.push({
       id: `upd-${u.id}`,
       kind: "UPDATE",
-      title: "Maintenance Update",
+      title: "Maintenance update",
       message: u.remarks,
       actorLabel: u.author_name,
       status: u.status_after,
@@ -259,6 +255,9 @@ interface HostellerPortalProps {
   initialTicketId?: string;
 }
 
+const inputCls =
+  "mt-1 h-9 w-full rounded-md border border-[#E2E0DA] bg-white px-3 text-sm font-normal text-[#161618] placeholder:text-[#85848A] outline-none transition-colors focus:border-[#1C4946] focus:ring-2 focus:ring-[#1C4946]/15";
+
 export function HostellerPortal({
   user,
   initialTab = "DASHBOARD",
@@ -282,11 +281,10 @@ export function HostellerPortal({
   const [toast, setToast] = useState<string | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
 
-  // Local demo notification preferences (hydrated safely after mount)
   const [notifPrefs, setNotifPrefs] =
     useState<NotificationPrefs>(DEFAULT_NOTIF_PREFS);
 
-  // Create complaint modal state
+  // Create modal state
   const [createOpen, setCreateOpen] = useState(initialOpenCreate);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -322,7 +320,7 @@ export function HostellerPortal({
     setToast(msg);
     window.setTimeout(() => {
       setToast((current) => (current === msg ? null : current));
-    }, 3500);
+    }, 3200);
   }, []);
 
   const [reloadKey, setReloadKey] = useState(0);
@@ -331,7 +329,6 @@ export function HostellerPortal({
     setReloadKey((k) => k + 1);
   }, []);
 
-  // Load local demo notification prefs after mount (no hydration mismatch)
   useEffect(() => {
     let cancelled = false;
     void Promise.resolve().then(() => {
@@ -415,7 +412,6 @@ export function HostellerPortal({
     };
   }, [reloadKey]);
 
-  // Live duplicate check while creating a complaint
   useEffect(() => {
     const parsedFloor = Number(floor);
     const shouldCheck =
@@ -484,7 +480,6 @@ export function HostellerPortal({
     }
   }, []);
 
-  // Auto-open a complaint if linked via /hosteller/complaints/[id]
   useEffect(() => {
     if (!initialTicketId) return;
     let cancelled = false;
@@ -586,15 +581,15 @@ export function HostellerPortal({
     if (copied) {
       setCopiedCode(ticketCode);
       setManualCopyUrl(null);
-      showToast(`Status link copied for ${ticketCode}`);
+      showToast(`Link copied for ${ticketCode}`);
       window.setTimeout(() => {
         setCopiedCode((curr) => (curr === ticketCode ? null : curr));
-      }, 2500);
+      }, 2200);
     } else {
       if (showInlineFallback) {
         setManualCopyUrl(url);
       }
-      showToast(`Copy link manually: /track/${ticketCode}`);
+      showToast(`Copy manually: /track/${ticketCode}`);
     }
   }
 
@@ -636,8 +631,8 @@ export function HostellerPortal({
       }
       showToast(
         payload.already_supported
-          ? "You have already supported this issue."
-          : "Added +1 affected resident to this ticket."
+          ? "Already supported."
+          : "Added +1 affected."
       );
     } catch {
       showToast("Network error while supporting issue.");
@@ -651,23 +646,20 @@ export function HostellerPortal({
     if (!file) return;
     setCreateError("");
 
-    // Client-side validation matching /api/upload
     if (!(ALLOWED_UPLOAD_MIME_TYPES as readonly string[]).includes(file.type)) {
-      setCreateError(
-        "Unsupported file type. Please upload a JPEG, PNG, or WebP image."
-      );
+      setCreateError("Only JPEG, PNG, or WebP images are allowed.");
       event.target.value = "";
       return;
     }
 
     if (file.size === 0) {
-      setCreateError("The selected file is empty.");
+      setCreateError("Selected file is empty.");
       event.target.value = "";
       return;
     }
 
     if (file.size > MAX_UPLOAD_SIZE_BYTES) {
-      setCreateError("Image is too large. Maximum allowed size is 3 MB.");
+      setCreateError("Image must be 3 MB or smaller.");
       event.target.value = "";
       return;
     }
@@ -687,7 +679,7 @@ export function HostellerPortal({
       }
       setPhotoUrl(payload.url as string);
     } catch {
-      setCreateError("Network error during photo upload.");
+      setCreateError("Network error during upload.");
     } finally {
       setUploadingPhoto(false);
       event.target.value = "";
@@ -700,7 +692,7 @@ export function HostellerPortal({
 
     if (activeCount >= MAX_ACTIVE_COMPLAINTS_PER_STUDENT) {
       setCreateError(
-        `You already have ${MAX_ACTIVE_COMPLAINTS_PER_STUDENT} active complaints open. Verify a completed fix or support an existing floor issue before submitting another.`
+        `Active ticket limit reached (${MAX_ACTIVE_COMPLAINTS_PER_STUDENT}/${MAX_ACTIVE_COMPLAINTS_PER_STUDENT}). Verify a completed fix or support an open floor issue.`
       );
       return;
     }
@@ -733,7 +725,7 @@ export function HostellerPortal({
       if (res.status === 429) {
         setCreateError(
           payload.error ||
-            `Limit reached: you can have at most ${MAX_ACTIVE_COMPLAINTS_PER_STUDENT} active complaints at once.`
+            `Limit reached: max ${MAX_ACTIVE_COMPLAINTS_PER_STUDENT} active complaints.`
         );
         return;
       }
@@ -754,7 +746,7 @@ export function HostellerPortal({
       setPriority("MEDIUM");
       setTab("MINE");
       setStatusPill("ALL");
-      showToast(`Submitted ${created.ticket_code}`);
+      showToast(`Filed ${created.ticket_code}`);
     } catch {
       setCreateError("Network error while submitting complaint.");
     } finally {
@@ -789,7 +781,7 @@ export function HostellerPortal({
       if (res.status === 409) {
         setConflictMsg(
           payload.error ||
-            "This ticket was updated by someone else. Please reload to view the latest status."
+            "Updated elsewhere. Reload to view the latest version."
         );
         return;
       }
@@ -809,8 +801,8 @@ export function HostellerPortal({
       setVerifyNote("");
       showToast(
         action === "VERIFY_CLOSE"
-          ? `${updated.ticket_code} verified & closed`
-          : `${updated.ticket_code} reopened for follow-up`
+          ? `${updated.ticket_code} closed`
+          : `${updated.ticket_code} reopened`
       );
     } catch {
       setDetailError("Network error while updating ticket.");
@@ -840,7 +832,7 @@ export function HostellerPortal({
         activity: [...detail.activity, payload.activity],
       });
       setCommentText("");
-      showToast("Comment added");
+      showToast("Comment posted");
     } catch {
       setDetailError("Network error while posting comment.");
     } finally {
@@ -866,12 +858,12 @@ export function HostellerPortal({
     label: string;
     icon: React.ComponentType<{ className?: string }>;
   }> = [
-    { key: "DASHBOARD", label: "Dashboard", icon: Home },
-    { key: "MINE", label: `My Complaints (${myComplaints.length})`, icon: ClipboardList },
-    { key: "CAMPUS", label: `Floor Issues (${openCampusIssues.length})`, icon: Users },
+    { key: "DASHBOARD", label: "Overview", icon: Home },
+    { key: "MINE", label: `My tickets (${myComplaints.length})`, icon: ClipboardList },
+    { key: "CAMPUS", label: `Floor issues (${openCampusIssues.length})`, icon: Users },
     {
       key: "ANNOUNCEMENTS",
-      label: `Announcements (${publishedAnnouncements.length})`,
+      label: `Notices (${publishedAnnouncements.length})`,
       icon: Megaphone,
     },
     { key: "PROFILE", label: "Profile", icon: User },
@@ -887,52 +879,52 @@ export function HostellerPortal({
       {toast && (
         <div
           role="status"
-          className="fixed bottom-4 right-4 z-[70] max-w-[calc(100vw-2rem)] rounded-xl bg-[#142B50] px-4 py-2.5 text-sm font-medium text-white shadow-lg"
+          className="fixed bottom-4 right-4 z-[70] max-w-[calc(100vw-2rem)] rounded-md border border-[#253634] bg-[#161618] px-3.5 py-2 text-xs font-medium text-white"
         >
           {toast}
         </div>
       )}
 
-      {/* Navigation Tabs */}
+      {/* Horizontal Underline Tabs */}
       <nav
-        className="flex gap-2 overflow-x-auto border-b border-[#DCE4F0] pb-2.5"
+        className="flex gap-1 overflow-x-auto border-b border-[#E2E0DA]"
         aria-label="Hosteller sections"
       >
         {navTabs.map((item) => {
           const Icon = item.icon;
+          const active = tab === item.key;
           return (
             <button
               key={item.key}
               type="button"
               onClick={() => setTab(item.key)}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors sm:text-sm ${
-                tab === item.key
-                  ? "bg-[#142B50] text-white"
-                  : "bg-white text-[#5B6B82] ring-1 ring-[#DCE4F0] hover:bg-[#E8EEF8]"
+              className={`-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                active
+                  ? "border-[#1C4946] text-[#161618]"
+                  : "border-transparent text-[#5C5C62] hover:text-[#161618]"
               }`}
             >
-              <Icon className="h-4 w-4 shrink-0" />
-              {item.label}
+              <Icon className="h-3.5 w-3.5 shrink-0" />
+              <span>{item.label}</span>
             </button>
           );
         })}
       </nav>
 
       {loading ? (
-        <div className="rounded-2xl border border-[#DCE4F0] bg-white p-8 text-center text-sm text-[#5B6B82]">
-          <Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin text-[#1D4E89]" />
-          Loading your hostel workspace...
+        <div className="rounded-lg border border-[#E2E0DA] bg-white p-8 text-center text-xs text-[#5C5C62]">
+          <Loader2 className="mx-auto mb-2 h-4 w-4 animate-spin text-[#1C4946]" />
+          Loading tickets…
         </div>
       ) : error ? (
         <EmptyState
-          icon={AlertTriangle}
           title="Unable to load Hosteller Portal"
           description={error}
           action={
             <button
               type="button"
               onClick={() => void loadAll()}
-              className="rounded-lg bg-[#142B50] px-4 py-2 text-sm font-semibold text-white"
+              className="rounded-md bg-[#1C4946] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#153835]"
             >
               Retry
             </button>
@@ -943,166 +935,121 @@ export function HostellerPortal({
           {/* ===================== DASHBOARD ===================== */}
           {tab === "DASHBOARD" && (
             <div className="space-y-5">
-              {/* Greeting & CTA Banner */}
-              <section className="overflow-hidden rounded-2xl bg-[#142B50] p-5 text-white shadow-sm sm:p-6">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
-                    <p className="text-xs font-medium uppercase tracking-wider text-blue-200">
-                      Hosteller Dashboard
-                    </p>
-                    <h2 className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">
-                      Welcome back, {user.full_name}
-                    </h2>
-                    <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-blue-100 sm:text-sm">
-                      <span className="inline-flex items-center gap-1">
-                        <Building2 className="h-3.5 w-3.5" />
-                        Block {user.block ?? "—"}
-                        {user.floor !== null && user.floor !== undefined
-                          ? ` • Floor ${user.floor}`
-                          : ""}
-                        {user.room_number ? ` • Room ${user.room_number}` : ""}
-                      </span>
-                      <span className="rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-semibold">
-                        {activeCount}/{MAX_ACTIVE_COMPLAINTS_PER_STUDENT} active
-                        tickets
-                      </span>
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCreateError("");
-                      setCreateOpen(true);
-                    }}
-                    className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#142B50] shadow-xs transition-colors hover:bg-[#E8EEF8] sm:w-auto"
-                  >
-                    <Plus className="h-4 w-4" />
-                    Report an Issue
-                  </button>
+              {/* Calm Report Issue Primary Bar */}
+              <section className="flex flex-col gap-3 rounded-lg border border-[#E2E0DA] bg-white px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div className="min-w-0">
+                  <h2 className="text-base font-semibold tracking-tight text-[#161618]">
+                    {user.full_name}
+                  </h2>
+                  <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs text-[#5C5C62]">
+                    <span>
+                      {formatLocationCode(
+                        user.block ?? "—",
+                        user.floor ?? 0,
+                        user.room_number ?? undefined
+                      )}
+                    </span>
+                    <span className="text-[#CFCCC3]">·</span>
+                    <span>
+                      {activeCount}/{MAX_ACTIVE_COMPLAINTS_PER_STUDENT} active
+                    </span>
+                  </p>
                 </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCreateError("");
+                    setCreateOpen(true);
+                  }}
+                  className="inline-flex h-9 w-full shrink-0 items-center justify-center gap-1.5 rounded-md bg-[#1C4946] px-4 text-xs font-medium text-white transition-colors hover:bg-[#153835] sm:w-auto"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Report issue
+                </button>
               </section>
 
               {atSpamLimit && (
-                <div className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 sm:text-sm">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-                  <p>
-                    You have reached the limit of{" "}
-                    <span className="font-semibold">
-                      {MAX_ACTIVE_COMPLAINTS_PER_STUDENT} active complaints
-                    </span>
-                    . Please verify completed repairs or join an open issue on
-                    your floor via &ldquo;I have this issue too&rdquo;.
-                  </p>
+                <div className="rounded-md border border-[#E4D7BE] border-l-2 border-l-[#9A6E26] bg-[#F7F3EA] px-3.5 py-2.5 text-xs text-[#5C4415]">
+                  Active limit reached ({MAX_ACTIVE_COMPLAINTS_PER_STUDENT}/
+                  {MAX_ACTIVE_COMPLAINTS_PER_STUDENT}). Verify completed tickets or add +1 affected to an open floor issue.
                 </div>
               )}
 
-              {/* Status Summary Cards */}
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {/* Plain Typographic Status Summary Strip */}
+              <div className="grid grid-cols-2 divide-x divide-y divide-[#E2E0DA] overflow-hidden rounded-lg border border-[#E2E0DA] bg-white lg:grid-cols-4 lg:divide-y-0">
                 {(
                   [
-                    {
-                      label: "In Progress",
-                      value: statusCounts.inProgress,
-                      pill: "IN_PROGRESS" as MyStatusPill,
-                      accent: "text-amber-700",
-                      icon: Wrench,
-                    },
-                    {
-                      label: "Awaiting Verification",
-                      value: statusCounts.awaiting,
-                      pill: "AWAITING_VERIFICATION" as MyStatusPill,
-                      accent: "text-purple-700",
-                      icon: CheckCircle2,
-                    },
-                    {
-                      label: "Closed",
-                      value: statusCounts.closed,
-                      pill: "CLOSED" as MyStatusPill,
-                      accent: "text-emerald-700",
-                      icon: Check,
-                    },
-                    {
-                      label: "Reopened",
-                      value: statusCounts.reopened,
-                      pill: "REOPENED" as MyStatusPill,
-                      accent: "text-orange-700",
-                      icon: RotateCcw,
-                    },
+                    { label: "In progress", value: statusCounts.inProgress, pill: "IN_PROGRESS" as MyStatusPill },
+                    { label: "Awaiting verify", value: statusCounts.awaiting, pill: "AWAITING_VERIFICATION" as MyStatusPill },
+                    { label: "Closed", value: statusCounts.closed, pill: "CLOSED" as MyStatusPill },
+                    { label: "Reopened", value: statusCounts.reopened, pill: "REOPENED" as MyStatusPill },
                   ] as const
-                ).map((card) => {
-                  const Icon = card.icon;
-                  return (
-                    <button
-                      key={card.label}
-                      type="button"
-                      onClick={() => openFilteredComplaints(card.pill)}
-                      className="rounded-xl border border-[#DCE4F0] bg-white p-4 text-left transition-colors hover:border-[#1D4E89] hover:bg-[#F8FAFD]"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-xs font-medium text-[#5B6B82]">
-                          {card.label}
-                        </p>
-                        <Icon className={`h-4 w-4 shrink-0 ${card.accent}`} />
-                      </div>
-                      <p className={`mt-2 text-2xl font-bold ${card.accent}`}>
-                        {card.value}
-                      </p>
-                    </button>
-                  );
-                })}
+                ).map((card) => (
+                  <button
+                    key={card.label}
+                    type="button"
+                    onClick={() => openFilteredComplaints(card.pill)}
+                    className="px-4 py-3.5 text-left transition-colors hover:bg-[#F0EFEA]/60 sm:px-5"
+                  >
+                    <p className="text-[11px] font-medium text-[#5C5C62]">
+                      {card.label}
+                    </p>
+                    <p className="mt-1 font-mono text-2xl font-semibold tracking-tight text-[#161618] tabular-nums">
+                      {card.value}
+                    </p>
+                  </button>
+                ))}
               </div>
 
-              {/* Recent Activity + Latest Announcements Preview */}
-              <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
-                <section className="min-w-0 rounded-2xl border border-[#DCE4F0] bg-white">
-                  <div className="flex items-center justify-between gap-2 border-b border-[#E8EEF8] px-4 py-3.5">
-                    <h3 className="text-sm font-semibold text-[#142B50]">
-                      Recent Activity
+              {/* Recent Activity + Notices Preview */}
+              <div className="grid gap-5 lg:grid-cols-[1.25fr_0.75fr]">
+                <section className="min-w-0 rounded-lg border border-[#E2E0DA] bg-white">
+                  <div className="flex items-center justify-between gap-2 border-b border-[#E2E0DA] px-4 py-3">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[#5C5C62]">
+                      Recent tickets
                     </h3>
                     <button
                       type="button"
                       onClick={() => openFilteredComplaints("ALL")}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4E89] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#1C4946] hover:underline"
                     >
                       View all
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      <ArrowRight className="h-3 w-3" />
                     </button>
                   </div>
 
                   {recentActivity.length === 0 ? (
                     <div className="p-4">
                       <EmptyState
-                        icon={ClipboardList}
-                        title="No activity yet"
-                        description="Your submitted complaints and status updates will appear here."
+                        title="No tickets filed"
+                        description="Report a room or corridor issue to track it here."
                         action={
                           <button
                             type="button"
                             onClick={() => setCreateOpen(true)}
-                            className="rounded-lg bg-[#142B50] px-4 py-2 text-xs font-semibold text-white"
+                            className="rounded-md bg-[#1C4946] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#153835]"
                           >
-                            Report an Issue
+                            Report issue
                           </button>
                         }
                       />
                     </div>
                   ) : (
-                    <ul className="divide-y divide-[#E8EEF8]">
+                    <ul className="divide-y divide-[#E2E0DA]">
                       {recentActivity.map((c) => (
                         <li key={c.id}>
                           <button
                             type="button"
                             onClick={() => void loadDetail(c.id)}
-                            className="flex w-full items-start justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F8FAFD]"
+                            className="flex w-full items-start justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F0EFEA]/50"
                           >
                             <div className="min-w-0">
-                              <p className="truncate text-sm font-semibold text-[#142B50]">
+                              <p className="truncate text-sm font-medium text-[#161618]">
                                 {c.title}
                               </p>
-                              <p className="mt-0.5 text-xs text-[#5B6B82]">
-                                {c.ticket_code} • {c.category} •{" "}
-                                {formatShortDate(c.updated_at)}
+                              <p className="mt-0.5 font-mono text-[11px] text-[#85848A]">
+                                {c.ticket_code} · {c.category} · {formatShortDate(c.updated_at)}
                               </p>
                             </div>
                             <StatusBadge status={c.status} className="shrink-0" />
@@ -1113,44 +1060,44 @@ export function HostellerPortal({
                   )}
                 </section>
 
-                <section className="min-w-0 rounded-2xl border border-[#DCE4F0] bg-white">
-                  <div className="flex items-center justify-between gap-2 border-b border-[#E8EEF8] px-4 py-3.5">
-                    <h3 className="text-sm font-semibold text-[#142B50]">
-                      Latest Announcements
+                <section className="min-w-0 rounded-lg border border-[#E2E0DA] bg-white">
+                  <div className="flex items-center justify-between gap-2 border-b border-[#E2E0DA] px-4 py-3">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-[#5C5C62]">
+                      Latest notices
                     </h3>
                     <button
                       type="button"
                       onClick={() => setTab("ANNOUNCEMENTS")}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D4E89] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#1C4946] hover:underline"
                     >
-                      All notices
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      All
+                      <ArrowRight className="h-3 w-3" />
                     </button>
                   </div>
 
                   {publishedAnnouncements.length === 0 ? (
-                    <div className="p-4 text-sm text-[#5B6B82]">
-                      No published announcements right now.
-                    </div>
+                    <p className="px-4 py-5 text-xs text-[#5C5C62]">
+                      No published notices right now.
+                    </p>
                   ) : (
-                    <div className="divide-y divide-[#E8EEF8]">
+                    <div className="divide-y divide-[#E2E0DA]">
                       {publishedAnnouncements.slice(0, 3).map((a) => (
                         <div key={a.id} className="px-4 py-3">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <p className="text-sm font-semibold text-[#142B50]">
+                            <p className="text-xs font-semibold text-[#161618]">
                               {a.title}
                             </p>
                             {a.is_pinned && (
-                              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                              <span className="rounded border border-[#E2D8C3] bg-[#F6F2E9] px-1.5 py-0 font-mono text-[10px] font-medium text-[#72531F]">
                                 Pinned
                               </span>
                             )}
                           </div>
-                          <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#5B6B82]">
+                          <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#5C5C62]">
                             {a.body}
                           </p>
-                          <p className="mt-1 text-[11px] text-[#7C8CA3]">
-                            {a.category} • {formatShortDate(a.created_at)}
+                          <p className="mt-1 font-mono text-[10px] text-[#85848A]">
+                            {a.category} · {formatShortDate(a.created_at)}
                           </p>
                         </div>
                       ))}
@@ -1164,15 +1111,15 @@ export function HostellerPortal({
           {/* ===================== MY COMPLAINTS ===================== */}
           {tab === "MINE" && (
             <div className="space-y-4">
-              <div className="flex flex-col gap-3 rounded-2xl border border-[#DCE4F0] bg-white p-3.5">
-                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+              <div className="flex flex-col gap-3 rounded-lg border border-[#E2E0DA] bg-white p-3.5">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                   <label className="relative flex-1">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7C8CA3]" />
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#85848A]" />
                     <input
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
-                      placeholder="Search ticket code, title, or category..."
-                      className="h-10 w-full rounded-lg border border-[#C7D5E8] pl-9 pr-3 text-sm text-[#142B50] outline-none focus:border-[#1D4E89]"
+                      placeholder="Search code, title, category…"
+                      className="h-9 w-full rounded-md border border-[#E2E0DA] bg-[#F6F5F1]/60 pl-8 pr-3 text-sm text-[#161618] placeholder:text-[#85848A] outline-none focus:border-[#1C4946] focus:bg-white"
                     />
                   </label>
                   <button
@@ -1181,23 +1128,23 @@ export function HostellerPortal({
                       setCreateError("");
                       setCreateOpen(true);
                     }}
-                    className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#142B50] px-4 text-xs font-semibold text-white hover:bg-[#1D4E89] sm:text-sm"
+                    className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-md bg-[#1C4946] px-3.5 text-xs font-medium text-white hover:bg-[#153835]"
                   >
-                    <Plus className="h-4 w-4" />
-                    Report an Issue
+                    <Plus className="h-3.5 w-3.5" />
+                    Report issue
                   </button>
                 </div>
 
-                <div className="flex gap-2 overflow-x-auto pb-1">
+                <div className="flex gap-1.5 overflow-x-auto pb-0.5">
                   {STATUS_PILLS.map((pill) => (
                     <button
                       key={pill.key}
                       type="button"
                       onClick={() => setStatusPill(pill.key)}
-                      className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                         statusPill === pill.key
-                          ? "bg-[#142B50] text-white"
-                          : "border border-[#DCE4F0] bg-white text-[#5B6B82] hover:bg-[#E8EEF8]"
+                          ? "border-[#1C4946] bg-[#1C4946] text-white"
+                          : "border-[#E2E0DA] bg-white text-[#5C5C62] hover:bg-[#F0EFEA]"
                       }`}
                     >
                       {pill.label}
@@ -1208,54 +1155,52 @@ export function HostellerPortal({
 
               {filteredMine.length === 0 ? (
                 <EmptyState
-                  icon={ClipboardList}
-                  title="No matching complaints"
+                  title="No matching tickets"
                   description={
                     myComplaints.length === 0
-                      ? "Report a room or corridor issue to start tracking it through to verified closure."
-                      : "Try clearing your search or switching to the All status filter."
+                      ? "Report an issue to start tracking it through to closure."
+                      : "Clear your search or switch the status filter."
                   }
                   action={
                     <button
                       type="button"
                       onClick={() => setCreateOpen(true)}
-                      className="rounded-lg bg-[#142B50] px-4 py-2 text-sm font-semibold text-white"
+                      className="rounded-md bg-[#1C4946] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#153835]"
                     >
-                      Report an Issue
+                      Report issue
                     </button>
                   }
                 />
               ) : (
-                <div className="space-y-3">
+                <div className="divide-y divide-[#E2E0DA] overflow-hidden rounded-lg border border-[#E2E0DA] bg-white">
                   {filteredMine.map((c) => (
                     <article
                       key={c.id}
-                      className="rounded-2xl border border-[#DCE4F0] bg-white p-4 shadow-xs transition-colors hover:border-[#B5C6DF]"
+                      className="px-4 py-3.5 transition-colors hover:bg-[#F6F5F1]/60 sm:px-5"
                     >
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded bg-[#E8EEF8] px-2 py-0.5 font-mono text-xs font-semibold text-[#142B50]">
+                            <span className="font-mono text-xs font-medium text-[#161618]">
                               {c.ticket_code}
                             </span>
                             <StatusBadge status={c.status} />
                             <PriorityBadge priority={c.priority} />
-                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200">
-                              <Users className="h-3 w-3" />
+                            <span className="font-mono text-[11px] text-[#5C5C62]">
                               {c.affected_count} affected
                             </span>
                             {c.is_sensitive && (
-                              <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-semibold text-rose-800">
-                                Private / Sensitive
+                              <span className="inline-flex items-center gap-1 rounded border border-[#E3CCCC] bg-[#F7EDED] px-1.5 py-0.5 text-[10px] font-medium text-[#722C2C]">
+                                <Lock className="h-2.5 w-2.5" />
+                                Private
                               </span>
                             )}
                           </div>
-                          <h3 className="mt-2 text-base font-semibold text-[#142B50]">
+                          <h3 className="mt-1.5 text-sm font-semibold tracking-tight text-[#161618]">
                             {c.title}
                           </h3>
-                          <p className="mt-1 text-xs text-[#5B6B82]">
-                            {c.category} • Block {c.block}, Floor {c.floor}, Room{" "}
-                            {c.room_number} • {formatShortDate(c.created_at)}
+                          <p className="mt-0.5 font-mono text-[11px] text-[#85848A]">
+                            {c.category} · {formatLocationCode(c.block, c.floor, c.room_number)} · {formatShortDate(c.created_at)}
                           </p>
                         </div>
 
@@ -1264,28 +1209,28 @@ export function HostellerPortal({
                             <button
                               type="button"
                               onClick={() => void handleCopyShareLink(c.ticket_code)}
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-[#C6D4EC] bg-white px-3 py-1.5 text-xs font-semibold text-[#142B50] hover:bg-[#E8EEF8]"
+                              className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#E2E0DA] bg-white px-2.5 text-xs font-medium text-[#161618] hover:bg-[#F0EFEA]"
                             >
                               {copiedCode === c.ticket_code ? (
-                                <Check className="h-3.5 w-3.5 text-emerald-600" />
+                                <Check className="h-3 w-3 text-[#2F6A4F]" />
                               ) : (
-                                <Copy className="h-3.5 w-3.5" />
+                                <Copy className="h-3 w-3 text-[#85848A]" />
                               )}
-                              {copiedCode === c.ticket_code ? "Copied" : "Copy Link"}
+                              {copiedCode === c.ticket_code ? "Copied" : "Copy link"}
                             </button>
                           )}
                           <button
                             type="button"
                             onClick={() => void loadDetail(c.id)}
-                            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold text-white ${
+                            className={`h-8 rounded-md px-3 text-xs font-medium text-white transition-colors ${
                               c.status === "AWAITING_VERIFICATION"
-                                ? "bg-purple-700 hover:bg-purple-800"
-                                : "bg-[#142B50] hover:bg-[#1D4E89]"
+                                ? "bg-[#1C4946] hover:bg-[#153835]"
+                                : "bg-[#161618] hover:bg-[#2B2B2F]"
                             }`}
                           >
                             {c.status === "AWAITING_VERIFICATION"
-                              ? "Verify / Reopen"
-                              : "View Details"}
+                              ? "Verify & close"
+                              : "Details"}
                           </button>
                         </div>
                       </div>
@@ -1299,58 +1244,55 @@ export function HostellerPortal({
           {/* ===================== OPEN FLOOR ISSUES ===================== */}
           {tab === "CAMPUS" && (
             <div className="space-y-4">
-              <div className="rounded-2xl border border-[#DCE4F0] bg-white p-3.5">
+              <div className="rounded-lg border border-[#E2E0DA] bg-white p-3.5">
                 <label className="relative block">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#7C8CA3]" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#85848A]" />
                   <input
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search open floor issues by ticket, title, category, or block..."
-                    className="h-10 w-full rounded-lg border border-[#C7D5E8] pl-9 pr-3 text-sm text-[#142B50] outline-none focus:border-[#1D4E89]"
+                    placeholder="Search floor issues by code, title, category, block…"
+                    className="h-9 w-full rounded-md border border-[#E2E0DA] bg-[#F6F5F1]/60 pl-8 pr-3 text-sm text-[#161618] placeholder:text-[#85848A] outline-none focus:border-[#1C4946] focus:bg-white"
                   />
                 </label>
               </div>
 
               {openCampusIssues.length === 0 ? (
                 <EmptyState
-                  icon={Users}
                   title="No open floor issues"
-                  description="Non-sensitive active complaints across hostel floors appear here so you can join an existing report instead of duplicating it."
+                  description="Active non-sensitive issues across floors appear here so residents can add +1 affected."
                 />
               ) : (
-                <div className="space-y-3">
+                <div className="divide-y divide-[#E2E0DA] overflow-hidden rounded-lg border border-[#E2E0DA] bg-white">
                   {openCampusIssues.map((c) => {
                     const isMine = c.reporter_id === user.id;
                     return (
                       <article
                         key={c.id}
-                        className="rounded-2xl border border-[#DCE4F0] bg-white p-4 shadow-xs"
+                        className="px-4 py-3.5 transition-colors hover:bg-[#F6F5F1]/60 sm:px-5"
                       >
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="rounded bg-[#E8EEF8] px-2 py-0.5 font-mono text-xs font-semibold text-[#142B50]">
+                              <span className="font-mono text-xs font-medium text-[#161618]">
                                 {c.ticket_code}
                               </span>
                               <StatusBadge status={c.status} />
                               <PriorityBadge priority={c.priority} />
-                              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
-                                <Users className="h-3 w-3" />
+                              <span className="font-mono text-[11px] font-medium text-[#5C5C62]">
                                 {c.affected_count} affected
                               </span>
                             </div>
-                            <h3 className="mt-2 text-sm font-semibold text-[#142B50] sm:text-base">
+                            <h3 className="mt-1.5 text-sm font-semibold tracking-tight text-[#161618]">
                               {c.title}
                             </h3>
-                            <p className="mt-1 text-xs text-[#5B6B82]">
-                              {c.category} • Block {c.block}, Floor {c.floor} •{" "}
-                              Reported by {c.reporter_name}
+                            <p className="mt-0.5 font-mono text-[11px] text-[#85848A]">
+                              {c.category} · {c.block} · F{c.floor} · {c.reporter_name}
                             </p>
                           </div>
 
                           <div className="flex flex-wrap gap-2 sm:shrink-0">
                             {isMine ? (
-                              <span className="rounded-lg bg-[#E8EEF8] px-3 py-1.5 text-xs font-semibold text-[#142B50]">
+                              <span className="inline-flex h-8 items-center rounded-md border border-[#E2E0DA] bg-[#F0EFEA] px-2.5 text-xs font-medium text-[#5C5C62]">
                                 Your ticket
                               </span>
                             ) : (
@@ -1361,27 +1303,27 @@ export function HostellerPortal({
                                   supportingId === c.id
                                 }
                                 onClick={() => void handleSupport(c.id)}
-                                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+                                className={`inline-flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-medium transition-colors ${
                                   c.has_supported
-                                    ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"
-                                    : "bg-[#1D4E89] text-white hover:bg-[#142B50]"
+                                    ? "border-[#C9DDD2] bg-[#EDF4F0] text-[#25553F]"
+                                    : "border-[#1C4946] bg-[#1C4946] text-white hover:bg-[#153835]"
                                 } disabled:cursor-not-allowed`}
                               >
-                                <ThumbsUp className="h-3.5 w-3.5" />
+                                <ThumbsUp className="h-3 w-3" />
                                 {c.has_supported
                                   ? "Supported (+1)"
                                   : supportingId === c.id
-                                    ? "Adding..."
-                                    : "I have this issue too"}
+                                    ? "Adding…"
+                                    : "I have this too"}
                               </button>
                             )}
                             <a
                               href={`/track/${c.ticket_code}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#C6D4EC] px-2.5 py-1.5 text-xs font-semibold text-[#142B50] hover:bg-[#E8EEF8]"
+                              className="inline-flex h-8 items-center gap-1 rounded-md border border-[#E2E0DA] bg-white px-2.5 text-xs font-medium text-[#161618] hover:bg-[#F0EFEA]"
                             >
-                              <ExternalLink className="h-3.5 w-3.5" />
+                              <ExternalLink className="h-3 w-3 text-[#85848A]" />
                               Track
                             </a>
                           </div>
@@ -1397,16 +1339,16 @@ export function HostellerPortal({
           {/* ===================== ANNOUNCEMENTS ===================== */}
           {tab === "ANNOUNCEMENTS" && (
             <div className="space-y-4">
-              <div className="flex gap-2 overflow-x-auto pb-1">
+              <div className="flex gap-1.5 overflow-x-auto pb-0.5">
                 {ANNOUNCEMENT_PILLS.map((pill) => (
                   <button
                     key={pill.key}
                     type="button"
                     onClick={() => setAnnouncementPill(pill.key)}
-                    className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`shrink-0 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
                       announcementPill === pill.key
-                        ? "bg-[#142B50] text-white"
-                        : "border border-[#DCE4F0] bg-white text-[#5B6B82] hover:bg-[#E8EEF8]"
+                        ? "border-[#1C4946] bg-[#1C4946] text-white"
+                        : "border-[#E2E0DA] bg-white text-[#5C5C62] hover:bg-[#F0EFEA]"
                     }`}
                   >
                     {pill.label}
@@ -1416,35 +1358,30 @@ export function HostellerPortal({
 
               {filteredAnnouncements.length === 0 ? (
                 <EmptyState
-                  icon={Megaphone}
-                  title="No announcements in this category"
-                  description="Published notices from the hostel office matching this filter will appear here."
+                  title="No notices in this category"
+                  description="Published notices matching this filter appear here."
                 />
               ) : (
-                <div className="space-y-3">
+                <div className="divide-y divide-[#E2E0DA] overflow-hidden rounded-lg border border-[#E2E0DA] bg-white">
                   {filteredAnnouncements.map((a) => (
-                    <article
-                      key={a.id}
-                      className="rounded-2xl border border-[#DCE4F0] bg-white p-4 shadow-xs"
-                    >
+                    <article key={a.id} className="px-4 py-4 sm:px-5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-semibold text-[#142B50]">
+                        <h3 className="text-sm font-semibold tracking-tight text-[#161618]">
                           {a.title}
                         </h3>
                         {a.is_pinned && (
-                          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                          <span className="rounded border border-[#E2D8C3] bg-[#F6F2E9] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#72531F]">
                             Pinned
                           </span>
                         )}
-                        <span className="rounded-full bg-[#E8EEF8] px-2 py-0.5 text-[11px] font-medium text-[#1D4E89]">
+                        <span className="rounded border border-[#E2E0DA] bg-[#F0EFEA] px-1.5 py-0.5 text-[10px] font-medium text-[#5C5C62]">
                           {a.category}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-[#5B6B82]">
-                        Posted by {a.created_by_name} •{" "}
-                        {formatShortDate(a.created_at)}
+                      <p className="mt-1 font-mono text-[11px] text-[#85848A]">
+                        {a.created_by_name} · {formatShortDate(a.created_at)}
                       </p>
-                      <p className="mt-2.5 whitespace-pre-wrap text-sm leading-6 text-[#24364F]">
+                      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#3F3F44]">
                         {a.body}
                       </p>
                     </article>
@@ -1457,118 +1394,106 @@ export function HostellerPortal({
           {/* ===================== PROFILE & SUPPORT ===================== */}
           {tab === "PROFILE" && (
             <div className="grid gap-5 lg:grid-cols-2">
-              {/* Student Profile Details */}
-              <section className="rounded-2xl border border-[#DCE4F0] bg-white p-5 shadow-xs">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E8EEF8] text-[#142B50]">
-                    <User className="h-6 w-6" />
-                  </div>
+              <section className="rounded-lg border border-[#E2E0DA] bg-white p-5">
+                <div className="flex items-center justify-between gap-2 border-b border-[#E2E0DA] pb-4">
                   <div className="min-w-0">
-                    <h2 className="truncate text-lg font-bold text-[#142B50]">
+                    <h2 className="truncate text-base font-semibold tracking-tight text-[#161618]">
                       {user.full_name}
                     </h2>
-                    <span className="inline-flex rounded-full bg-[#E8EEF8] px-2 py-0.5 text-[11px] font-semibold text-[#142B50]">
-                      {ROLE_LABELS[user.role]}
-                    </span>
+                    <p className="mt-0.5 font-mono text-xs text-[#85848A]">
+                      {user.email}
+                    </p>
                   </div>
+                  <span className="shrink-0 rounded-md border border-[#C5D6D4] bg-[#EBF1F0] px-2 py-0.5 text-[11px] font-medium text-[#1C4946]">
+                    {ROLE_LABELS[user.role]}
+                  </span>
                 </div>
 
-                <dl className="mt-5 grid grid-cols-1 gap-3 border-t border-[#E8EEF8] pt-4 text-sm sm:grid-cols-2">
+                <dl className="mt-4 grid grid-cols-3 gap-3 text-xs">
                   <div>
-                    <dt className="text-xs font-medium text-[#5B6B82]">
-                      Demo Email
+                    <dt className="text-[10px] font-medium uppercase tracking-wider text-[#85848A]">
+                      Block
                     </dt>
-                    <dd className="mt-0.5 break-all font-mono text-xs text-[#142B50]">
-                      {user.email}
+                    <dd className="mt-1 font-mono font-semibold text-[#161618]">
+                      {user.block ?? "—"}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-medium text-[#5B6B82]">
-                      Hostel Block
+                    <dt className="text-[10px] font-medium uppercase tracking-wider text-[#85848A]">
+                      Floor
                     </dt>
-                    <dd className="mt-0.5 font-semibold text-[#142B50]">
-                      {user.block ? `Block ${user.block}` : "—"}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs font-medium text-[#5B6B82]">Floor</dt>
-                    <dd className="mt-0.5 font-semibold text-[#142B50]">
+                    <dd className="mt-1 font-mono font-semibold text-[#161618]">
                       {user.floor !== null && user.floor !== undefined
-                        ? `Floor ${user.floor}`
+                        ? `F${user.floor}`
                         : "—"}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs font-medium text-[#5B6B82]">
-                      Room Number
+                    <dt className="text-[10px] font-medium uppercase tracking-wider text-[#85848A]">
+                      Room
                     </dt>
-                    <dd className="mt-0.5 font-semibold text-[#142B50]">
+                    <dd className="mt-1 font-mono font-semibold text-[#161618]">
                       {user.room_number ?? "—"}
                     </dd>
                   </div>
                 </dl>
 
-                <div className="mt-6 border-t border-[#E8EEF8] pt-4">
+                <div className="mt-5 border-t border-[#E2E0DA] pt-4">
                   <button
                     type="button"
                     onClick={() => void handleLogout()}
                     disabled={loggingOut}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-800 transition-colors hover:bg-rose-100 disabled:opacity-60"
+                    className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-[#E3CCCC] bg-[#F7EDED] px-4 text-xs font-medium text-[#722C2C] transition-colors hover:bg-[#efe0e0] disabled:opacity-60"
                   >
-                    <LogOut className="h-4 w-4" />
-                    {loggingOut ? "Signing out..." : "Sign out of HostelLoop"}
+                    <LogOut className="h-3.5 w-3.5" />
+                    {loggingOut ? "Signing out…" : "Sign out"}
                   </button>
                 </div>
               </section>
 
-              {/* Demo Notification Preferences + Support */}
               <div className="space-y-5">
-                <section className="rounded-2xl border border-[#DCE4F0] bg-white p-5 shadow-xs">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <Bell className="h-4 w-4 text-[#1D4E89]" />
-                      <h3 className="text-sm font-bold text-[#142B50]">
-                        Notification Preferences
-                      </h3>
-                    </div>
-                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-900">
-                      Demo / Local UI only
+                <section className="rounded-lg border border-[#E2E0DA] bg-white p-5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold tracking-tight text-[#161618]">
+                      Notification preferences
+                    </h3>
+                    <span className="rounded border border-[#E2E0DA] bg-[#F0EFEA] px-1.5 py-0.5 font-mono text-[10px] text-[#5C5C62]">
+                      Demo / local
                     </span>
                   </div>
-                  <p className="mt-1.5 text-xs text-[#5B6B82]">
-                    These toggles are stored only in your browser for demo
-                    preview and do not send emails, SMS, or push notifications.
+                  <p className="mt-1 text-xs text-[#85848A]">
+                    Stored in this browser only. No outbound email, SMS, or push alerts are sent.
                   </p>
 
-                  <div className="mt-4 space-y-3">
+                  <div className="mt-3 divide-y divide-[#E2E0DA]">
                     {(
                       [
                         {
                           key: "statusUpdates" as const,
                           label: "Ticket status updates",
-                          hint: "Preview alert setting when a ticket is assigned or updated.",
+                          hint: "When a ticket is assigned or updated.",
                         },
                         {
                           key: "verificationReminders" as const,
                           label: "Verification reminders",
-                          hint: "Preview alert setting when repairs await your sign-off.",
+                          hint: "When a repair awaits your sign-off.",
                         },
                         {
                           key: "announcementAlerts" as const,
-                          label: "Hostel announcements",
-                          hint: "Preview alert setting for new maintenance or mess notices.",
+                          label: "Hostel notices",
+                          hint: "When new maintenance or mess notices post.",
                         },
                       ] as const
                     ).map((pref) => (
                       <label
                         key={pref.key}
-                        className="flex items-start justify-between gap-3 rounded-xl border border-[#E8EEF8] bg-[#F8FAFC] p-3"
+                        className="flex cursor-pointer items-start justify-between gap-3 py-3"
                       >
                         <div>
-                          <p className="text-xs font-semibold text-[#142B50]">
+                          <p className="text-xs font-medium text-[#161618]">
                             {pref.label}
                           </p>
-                          <p className="mt-0.5 text-[11px] text-[#5B6B82]">
+                          <p className="text-[11px] text-[#85848A]">
                             {pref.hint}
                           </p>
                         </div>
@@ -1576,33 +1501,23 @@ export function HostellerPortal({
                           type="checkbox"
                           checked={notifPrefs[pref.key]}
                           onChange={() => toggleNotifPref(pref.key)}
-                          className="mt-0.5 h-4 w-4 shrink-0 accent-[#142B50]"
+                          className="mt-0.5 h-4 w-4 shrink-0 accent-[#1C4946]"
                         />
                       </label>
                     ))}
                   </div>
                 </section>
 
-                <section className="rounded-2xl border border-[#DCE4F0] bg-white p-5 shadow-xs">
-                  <div className="flex items-center gap-2">
-                    <ShieldAlert className="h-4 w-4 text-amber-600" />
-                    <h3 className="text-sm font-bold text-[#142B50]">
-                      Campus Support &amp; Safety Notice
-                    </h3>
-                  </div>
-                  <p className="mt-2 text-xs leading-5 text-[#5B6B82]">
+                <section className="rounded-lg border border-[#E2E0DA] bg-white p-5 text-xs">
+                  <h3 className="text-sm font-semibold tracking-tight text-[#161618]">
+                    Maintenance desk &amp; scope
+                  </h3>
+                  <p className="mt-1.5 leading-5 text-[#5C5C62]">
                     {EMERGENCY_DISCLAIMER}
                   </p>
-                  <div className="mt-3 rounded-xl border border-[#E8EEF8] bg-[#F8FAFC] p-3 text-xs text-[#24364F]">
-                    <p className="font-semibold text-[#142B50]">
-                      Hostel Maintenance Desk (Demo Info)
-                    </p>
-                    <p className="mt-1">Office: Admin Block, Room W-101</p>
-                    <p>Hours: Mon–Sat, 9:00 AM – 6:00 PM</p>
-                    <p className="mt-1 text-[11px] text-[#5B6B82]">
-                      Use your institution&rsquo;s official campus security,
-                      medical, or fire helpline for any active emergency.
-                    </p>
+                  <div className="mt-3 border-t border-[#E2E0DA] pt-3 font-mono text-[11px] text-[#5C5C62]">
+                    <p>Office: Admin Block · W-101 (demo)</p>
+                    <p className="mt-0.5">Hours: Mon–Sat · 09:00–18:00</p>
                   </div>
                 </section>
               </div>
@@ -1611,9 +1526,9 @@ export function HostellerPortal({
         </>
       )}
 
-      {/* ===================== REPORT AN ISSUE MODAL ===================== */}
+      {/* ===================== REPORT ISSUE MODAL ===================== */}
       {createOpen && (
-        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-[#0F1E36]/50 p-0 sm:items-center sm:p-4">
+        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-[#161618]/45 p-0 sm:items-center sm:p-4">
           <button
             type="button"
             aria-label="Close complaint modal"
@@ -1622,56 +1537,50 @@ export function HostellerPortal({
           />
           <form
             onSubmit={handleCreateSubmit}
-            className="relative z-10 max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-2xl"
+            className="relative z-10 max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-t-lg border border-[#E2E0DA] bg-white p-5 sm:rounded-lg"
           >
-            <div className="flex items-center justify-between border-b border-[#E8EEF8] pb-3">
+            <div className="flex items-start justify-between border-b border-[#E2E0DA] pb-3">
               <div>
-                <h2 className="text-lg font-bold text-[#142B50]">
-                  Report an Issue
+                <h2 className="text-base font-semibold tracking-tight text-[#161618]">
+                  Report issue
                 </h2>
-                <p className="text-xs text-[#5B6B82]">
-                  Active complaint limit: {activeCount}/
-                  {MAX_ACTIVE_COMPLAINTS_PER_STUDENT}
+                <p className="mt-0.5 font-mono text-[11px] text-[#85848A]">
+                  Quota: {activeCount}/{MAX_ACTIVE_COMPLAINTS_PER_STUDENT} active
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
-                className="rounded-lg p-2 text-[#5B6B82] hover:bg-[#E8EEF8]"
+                className="rounded-md p-1.5 text-[#5C5C62] hover:bg-[#F0EFEA]"
                 aria-label="Close"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             {atSpamLimit && (
-              <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-                <span>
-                  You already have {MAX_ACTIVE_COMPLAINTS_PER_STUDENT} active
-                  complaints open. Please verify a completed fix or support an
-                  existing floor issue below instead of opening a new ticket.
-                </span>
+              <div className="mt-4 rounded-md border border-[#E4D7BE] border-l-2 border-l-[#9A6E26] bg-[#F7F3EA] px-3 py-2 text-xs text-[#5C4415]">
+                Limit reached ({MAX_ACTIVE_COMPLAINTS_PER_STUDENT}/
+                {MAX_ACTIVE_COMPLAINTS_PER_STUDENT} active). Close a completed ticket or join an open floor issue below.
               </div>
             )}
 
             {createError && (
               <div
                 role="alert"
-                className="mt-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800 sm:text-sm"
+                className="mt-4 flex items-start gap-2 rounded-md border border-[#E3CCCC] border-l-2 border-l-[#8F3A3A] bg-[#F7EDED] px-3 py-2 text-xs text-[#722C2C]"
               >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>{createError}</span>
               </div>
             )}
 
             <div className="mt-4 space-y-4">
-              {/* Category Icon Selector */}
               <div>
-                <span className="block text-xs font-semibold text-[#24364F]">
+                <span className="block text-xs font-medium text-[#161618]">
                   Category
                 </span>
-                <div className="mt-1.5 grid grid-cols-3 gap-2 sm:grid-cols-6">
+                <div className="mt-1.5 grid grid-cols-3 gap-1.5 sm:grid-cols-6">
                   {COMPLAINT_CATEGORIES.map((cat) => {
                     const Icon = CATEGORY_ICON_MAP[cat];
                     const selected = category === cat;
@@ -1680,13 +1589,13 @@ export function HostellerPortal({
                         key={cat}
                         type="button"
                         onClick={() => setCategory(cat)}
-                        className={`flex flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2.5 text-[11px] font-semibold transition-colors ${
+                        className={`flex flex-col items-center justify-center gap-1 rounded-md border px-2 py-2 text-[11px] font-medium transition-colors ${
                           selected
-                            ? "border-[#142B50] bg-[#142B50] text-white"
-                            : "border-[#DCE4F0] bg-white text-[#5B6B82] hover:bg-[#E8EEF8]"
+                            ? "border-[#1C4946] bg-[#1C4946] text-white"
+                            : "border-[#E2E0DA] bg-white text-[#5C5C62] hover:bg-[#F0EFEA]"
                         }`}
                       >
-                        <Icon className="h-4 w-4" />
+                        <Icon className="h-3.5 w-3.5" />
                         <span className="truncate">{cat}</span>
                       </button>
                     );
@@ -1694,23 +1603,23 @@ export function HostellerPortal({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <label className="block text-xs font-semibold text-[#24364F]">
+              <div className="grid grid-cols-3 gap-2.5">
+                <label className="block text-xs font-medium text-[#161618]">
                   Block
                   <select
                     value={block}
                     onChange={(e) => setBlock(e.target.value)}
-                    className="mt-1.5 h-10 w-full rounded-lg border border-[#C7D5E8] bg-white px-2.5 text-sm font-normal"
+                    className={inputCls}
                   >
                     {HOSTEL_BLOCKS.map((b) => (
                       <option key={b} value={b}>
-                        Block {b}
+                        {b}
                       </option>
                     ))}
                   </select>
                 </label>
 
-                <label className="block text-xs font-semibold text-[#24364F]">
+                <label className="block text-xs font-medium text-[#161618]">
                   Floor
                   <input
                     type="number"
@@ -1719,51 +1628,52 @@ export function HostellerPortal({
                     required
                     value={floor}
                     onChange={(e) => setFloor(e.target.value)}
-                    className="mt-1.5 h-10 w-full rounded-lg border border-[#C7D5E8] px-3 text-sm font-normal"
+                    className={`${inputCls} font-mono`}
                   />
                 </label>
 
-                <label className="block text-xs font-semibold text-[#24364F]">
-                  Room / Location
+                <label className="block text-xs font-medium text-[#161618]">
+                  Room
                   <input
                     required
                     maxLength={30}
                     value={roomNumber}
                     onChange={(e) => setRoomNumber(e.target.value)}
-                    placeholder="e.g., A-304"
-                    className="mt-1.5 h-10 w-full rounded-lg border border-[#C7D5E8] px-3 text-sm font-normal"
+                    placeholder="A-304"
+                    className={`${inputCls} font-mono`}
                   />
                 </label>
               </div>
 
-              {/* Live Duplicate Warning */}
+              {/* Clean inline duplicate-alert bar (left amber stripe) */}
               {(checkingDuplicates || duplicates.length > 0) && (
-                <div className="rounded-xl border border-amber-300 bg-amber-50 p-3.5">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-amber-900">
+                <div className="rounded-md border border-[#E4D7BE] border-l-2 border-l-[#9A6E26] bg-[#FBF9F4] px-3.5 py-3">
+                  <div className="flex items-center gap-2 text-xs font-medium text-[#5C4415]">
                     {checkingDuplicates ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <AlertTriangle className="h-3.5 w-3.5" />
-                    )}
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : null}
                     {checkingDuplicates
-                      ? "Checking for duplicate complaints on this floor..."
-                      : `${duplicates.length} open ${category} issue${
-                          duplicates.length === 1 ? "" : "s"
-                        } already found on Block ${block} Floor ${floor}`}
+                      ? "Checking open floor tickets…"
+                      : `${duplicates.length} open ${category.toLowerCase()} ${
+                          duplicates.length === 1 ? "ticket" : "tickets"
+                        } on ${block} · F${floor}`}
                   </div>
                   {duplicates.length > 0 && (
-                    <div className="mt-2.5 space-y-2">
+                    <div className="mt-2 divide-y divide-[#E9E1CF]">
                       {duplicates.slice(0, 3).map((dup) => (
                         <div
                           key={dup.id}
-                          className="flex flex-col gap-2 rounded-lg bg-white p-2.5 ring-1 ring-amber-200 sm:flex-row sm:items-center sm:justify-between"
+                          className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between"
                         >
                           <div className="min-w-0">
-                            <p className="truncate text-xs font-semibold text-[#142B50]">
-                              {dup.ticket_code} • {dup.title}
+                            <p className="truncate text-xs font-medium text-[#161618]">
+                              <span className="font-mono text-[#5C5C62]">
+                                {dup.ticket_code}
+                              </span>{" "}
+                              · {dup.title}
                             </p>
-                            <p className="mt-0.5 text-[11px] text-[#5B6B82]">
-                              {dup.affected_count} affected •{" "}
+                            <p className="font-mono text-[10px] text-[#85848A]">
+                              {dup.affected_count} affected ·{" "}
                               {dup.status.replaceAll("_", " ")}
                             </p>
                           </div>
@@ -1775,14 +1685,18 @@ export function HostellerPortal({
                               supportingId === dup.id
                             }
                             onClick={() => void handleSupport(dup.id)}
-                            className="inline-flex shrink-0 items-center justify-center gap-1 rounded-lg bg-[#1D4E89] px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-[#142B50] disabled:bg-emerald-600 disabled:opacity-90"
+                            className={`inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-md border px-2.5 text-[11px] font-medium transition-colors ${
+                              dup.has_supported
+                                ? "border-[#C9DDD2] bg-[#EDF4F0] text-[#25553F]"
+                                : "border-[#1C4946] bg-[#1C4946] text-white hover:bg-[#153835]"
+                            } disabled:opacity-70`}
                           >
                             <ThumbsUp className="h-3 w-3" />
                             {dup.reporter_id === user.id
-                              ? "Your ticket"
+                              ? "Yours"
                               : dup.has_supported
                                 ? "Supported (+1)"
-                                : "I have this issue too (+1 affected)"}
+                                : "I have this too (+1)"}
                           </button>
                         </div>
                       ))}
@@ -1791,28 +1705,28 @@ export function HostellerPortal({
                 </div>
               )}
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_160px]">
-                <label className="block text-xs font-semibold text-[#24364F]">
-                  Issue Title
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_140px]">
+                <label className="block text-xs font-medium text-[#161618]">
+                  Title
                   <input
                     required
                     minLength={3}
                     maxLength={140}
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="Short summary (e.g., Low water pressure in corridor)"
-                    className="mt-1.5 h-10 w-full rounded-lg border border-[#C7D5E8] px-3 text-sm font-normal"
+                    placeholder="Short issue summary"
+                    className={inputCls}
                   />
                 </label>
 
-                <label className="block text-xs font-semibold text-[#24364F]">
-                  Suggested Priority
+                <label className="block text-xs font-medium text-[#161618]">
+                  Priority
                   <select
                     value={priority}
                     onChange={(e) =>
                       setPriority(e.target.value as ComplaintPriority)
                     }
-                    className="mt-1.5 h-10 w-full rounded-lg border border-[#C7D5E8] bg-white px-2.5 text-sm font-normal"
+                    className={inputCls}
                   >
                     {PRIORITIES.map((p) => (
                       <option key={p} value={p}>
@@ -1823,14 +1737,14 @@ export function HostellerPortal({
                 </label>
               </div>
 
-              <label className="block text-xs font-semibold text-[#24364F]">
+              <label className="block text-xs font-medium text-[#161618]">
                 <span className="flex items-center justify-between gap-2">
                   <span>Description</span>
                   <span
                     className={`font-mono text-[11px] ${
                       description.length >= DESCRIPTION_MAX_CHARS
-                        ? "text-rose-700"
-                        : "text-[#5B6B82]"
+                        ? "text-[#8F3A3A]"
+                        : "text-[#85848A]"
                     }`}
                   >
                     {description.length}/{DESCRIPTION_MAX_CHARS}
@@ -1842,28 +1756,23 @@ export function HostellerPortal({
                   maxLength={DESCRIPTION_MAX_CHARS}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Describe the issue clearly so the maintenance team can locate and fix it."
-                  className="mt-1.5 min-h-24 w-full rounded-lg border border-[#C7D5E8] px-3 py-2 text-sm font-normal"
+                  placeholder="Exact location and what needs fixing."
+                  className="mt-1 min-h-20 w-full rounded-md border border-[#E2E0DA] bg-white px-3 py-2 text-sm font-normal text-[#161618] placeholder:text-[#85848A] outline-none focus:border-[#1C4946] focus:ring-2 focus:ring-[#1C4946]/15"
                 />
               </label>
 
-              {/* Photo Upload */}
               <div>
-                <span className="block text-xs font-semibold text-[#24364F]">
-                  Photo Evidence (optional, JPEG/PNG/WebP, max 3 MB)
+                <span className="block text-xs font-medium text-[#161618]">
+                  Photo <span className="font-normal text-[#85848A]">(JPEG, PNG, WebP · max 3 MB)</span>
                 </span>
                 <div className="mt-1.5 flex flex-wrap items-center gap-3">
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#C6D4EC] bg-[#E8EEF8]/60 px-3 py-2 text-xs font-semibold text-[#142B50] hover:bg-[#E8EEF8]">
+                  <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[#E2E0DA] bg-[#F6F5F1] px-3 text-xs font-medium text-[#161618] hover:bg-[#F0EFEA]">
                     {uploadingPhoto ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
-                      <ImagePlus className="h-4 w-4" />
+                      <ImagePlus className="h-3.5 w-3.5 text-[#5C5C62]" />
                     )}
-                    {uploadingPhoto
-                      ? "Uploading..."
-                      : photoUrl
-                        ? "Replace Photo"
-                        : "Upload Photo"}
+                    {uploadingPhoto ? "Uploading…" : photoUrl ? "Replace" : "Attach photo"}
                     <input
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
@@ -1876,7 +1785,7 @@ export function HostellerPortal({
                     <button
                       type="button"
                       onClick={() => setPhotoUrl(null)}
-                      className="text-xs font-medium text-rose-700 hover:underline"
+                      className="text-xs font-medium text-[#8F3A3A] hover:underline"
                     >
                       Remove
                     </button>
@@ -1886,55 +1795,44 @@ export function HostellerPortal({
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
                     src={photoUrl}
-                    alt="Uploaded issue preview"
-                    className="mt-2.5 max-h-40 rounded-xl border border-[#DCE4F0] object-contain"
+                    alt="Issue photo preview"
+                    className="mt-2 max-h-36 rounded-md border border-[#E2E0DA] object-contain"
                   />
                 )}
               </div>
 
-              {/* Privacy & Safety / Non-Emergency Notice */}
-              <div className="space-y-2.5 rounded-xl border border-[#DCE4F0] bg-[#F8FAFC] p-3 text-xs text-[#24364F]">
-                <label className="flex items-start gap-2.5">
+              <div className="space-y-2 rounded-md border border-[#E2E0DA] bg-[#F6F5F1] p-3 text-[11px] leading-4 text-[#5C5C62]">
+                <label className="flex cursor-pointer items-start gap-2">
                   <input
                     type="checkbox"
                     checked={isSensitive}
                     onChange={(e) => setIsSensitive(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 shrink-0"
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-[#1C4946]"
                   />
                   <span>
-                    <span className="font-semibold">
-                      Mark as sensitive / private
-                    </span>{" "}
-                    — hides this ticket from Open Floor Issues, duplicate checks,
-                    and public <code>/track/</code> share links.
+                    <strong className="text-[#161618]">Private / sensitive ticket</strong> — excluded from floor feed, duplicate checks, and public <code>/track/</code> links.
                   </span>
                 </label>
-                <div className="flex items-start gap-2 border-t border-[#DCE4F0] pt-2 text-[11px] text-[#5B6B82]">
-                  <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
-                  <p>
-                    <strong className="text-[#142B50]">
-                      Safety &amp; Security notice:
-                    </strong>{" "}
-                    {EMERGENCY_DISCLAIMER}
-                  </p>
-                </div>
+                <p className="border-t border-[#E2E0DA] pt-2 text-[#85848A]">
+                  {EMERGENCY_DISCLAIMER}
+                </p>
               </div>
             </div>
 
-            <div className="mt-5 flex justify-end gap-2 border-t border-[#E8EEF8] pt-4">
+            <div className="mt-5 flex justify-end gap-2 border-t border-[#E2E0DA] pt-4">
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
-                className="rounded-lg border border-[#DCE4F0] px-4 py-2 text-sm font-semibold text-[#5B6B82]"
+                className="h-9 rounded-md border border-[#E2E0DA] bg-white px-3.5 text-xs font-medium text-[#5C5C62] hover:bg-[#F0EFEA]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={submitting || uploadingPhoto || atSpamLimit}
-                className="rounded-lg bg-[#142B50] px-4 py-2 text-sm font-semibold text-white hover:bg-[#1D4E89] disabled:opacity-50"
+                className="h-9 rounded-md bg-[#1C4946] px-4 text-xs font-medium text-white hover:bg-[#153835] disabled:opacity-50"
               >
-                {submitting ? "Submitting..." : "Submit Complaint"}
+                {submitting ? "Submitting…" : "Submit ticket"}
               </button>
             </div>
           </form>
@@ -1943,70 +1841,68 @@ export function HostellerPortal({
 
       {/* ===================== COMPLAINT DETAILS MODAL ===================== */}
       {selectedId && (
-        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-[#0F1E36]/50 p-0 sm:items-center sm:p-4">
+        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-[#161618]/45 p-0 sm:items-center sm:p-4">
           <button
             type="button"
             aria-label="Close detail modal"
             className="absolute inset-0"
             onClick={() => setSelectedId(null)}
           />
-          <div className="relative z-10 max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-2xl">
-            <div className="flex items-start justify-between gap-3 border-b border-[#E8EEF8] pb-3">
+          <div className="relative z-10 max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-lg border border-[#E2E0DA] bg-white p-5 sm:rounded-lg">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E2E0DA] pb-3">
               <div className="min-w-0">
-                <p className="font-mono text-xs font-semibold text-[#1D4E89]">
-                  {detail?.ticket_code ?? "Loading..."}
+                <p className="font-mono text-xs font-medium text-[#85848A]">
+                  {detail?.ticket_code ?? "Loading…"}
                 </p>
-                <h2 className="mt-0.5 text-lg font-bold text-[#142B50]">
-                  {detail?.title ?? "Complaint Details"}
+                <h2 className="mt-0.5 text-base font-semibold tracking-tight text-[#161618]">
+                  {detail?.title ?? "Ticket details"}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedId(null)}
-                className="rounded-lg p-2 text-[#5B6B82] hover:bg-[#E8EEF8]"
+                className="rounded-md p-1.5 text-[#5C5C62] hover:bg-[#F0EFEA]"
                 aria-label="Close"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             {detailLoading ? (
-              <div className="py-10 text-center text-sm text-[#5B6B82]">
-                Loading ticket details...
+              <div className="py-10 text-center text-xs text-[#5C5C62]">
+                Loading ticket…
               </div>
             ) : !detail ? (
-              <div className="py-6 text-sm text-rose-700">
+              <div className="py-6 text-xs text-[#722C2C]">
                 {detailError || "Ticket could not be loaded."}
               </div>
             ) : (
               <div className="mt-4 space-y-5">
                 {conflictMsg && (
-                  <div className="flex flex-col gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950 sm:flex-row sm:items-center sm:justify-between">
-                    <span className="font-medium">{conflictMsg}</span>
+                  <div className="flex flex-col gap-2 rounded-md border border-[#E4D7BE] border-l-2 border-l-[#9A6E26] bg-[#F7F3EA] p-3 text-xs text-[#5C4415] sm:flex-row sm:items-center sm:justify-between">
+                    <span>{conflictMsg}</span>
                     <button
                       type="button"
                       onClick={() => void loadDetail(detail.id)}
-                      className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-amber-900 px-3 py-1.5 font-semibold text-white"
+                      className="inline-flex h-7 shrink-0 items-center justify-center gap-1 rounded-md bg-[#735017] px-2.5 text-xs font-medium text-white"
                     >
-                      <RefreshCw className="h-3.5 w-3.5" />
+                      <RefreshCw className="h-3 w-3" />
                       Reload
                     </button>
                   </div>
                 )}
 
                 {detailError && (
-                  <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
+                  <div className="rounded-md border border-[#E3CCCC] border-l-2 border-l-[#8F3A3A] bg-[#F7EDED] px-3 py-2 text-xs text-[#722C2C]">
                     {detailError}
                   </div>
                 )}
 
-                {/* Meta badges + Copy Status Link */}
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <StatusBadge status={detail.status} />
                     <PriorityBadge priority={detail.priority} />
-                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200">
-                      <Users className="h-3 w-3" />
+                    <span className="font-mono text-[11px] text-[#5C5C62]">
                       {detail.affected_count} affected
                     </span>
                   </div>
@@ -2017,99 +1913,97 @@ export function HostellerPortal({
                       onClick={() =>
                         void handleCopyShareLink(detail.ticket_code, true)
                       }
-                      className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#C6D4EC] bg-[#E8EEF8] px-3 py-1.5 text-xs font-semibold text-[#142B50] hover:bg-[#dce6f5] sm:w-auto"
+                      className="inline-flex h-8 w-full shrink-0 items-center justify-center gap-1.5 rounded-md border border-[#E2E0DA] bg-white px-3 text-xs font-medium text-[#161618] hover:bg-[#F0EFEA] sm:w-auto"
                     >
                       {copiedCode === detail.ticket_code ? (
-                        <Check className="h-3.5 w-3.5 text-emerald-700" />
+                        <Check className="h-3 w-3 text-[#2F6A4F]" />
                       ) : (
-                        <Copy className="h-3.5 w-3.5" />
+                        <Copy className="h-3 w-3 text-[#85848A]" />
                       )}
                       {copiedCode === detail.ticket_code
-                        ? "Status Link Copied!"
-                        : "Copy Status Link"}
+                        ? "Copied"
+                        : "Copy status link"}
                     </button>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-700">
-                      <Lock className="h-3.5 w-3.5" />
+                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#722C2C]">
+                      <Lock className="h-3 w-3" />
                       Private (not shareable)
                     </span>
                   )}
                 </div>
 
                 {manualCopyUrl && (
-                  <div className="rounded-xl border border-[#C6D4EC] bg-[#F8FAFC] p-2.5 text-xs">
-                    <p className="mb-1 text-[#5B6B82]">
-                      Clipboard unavailable — copy this status link manually:
-                    </p>
+                  <div className="rounded-md border border-[#E2E0DA] bg-[#F6F5F1] p-2.5 text-xs">
+                    <p className="mb-1 text-[#5C5C62]">Copy link manually:</p>
                     <input
                       readOnly
                       value={manualCopyUrl}
                       onFocus={(e) => e.currentTarget.select()}
-                      className="w-full rounded-lg border border-[#C7D5E8] bg-white px-2.5 py-1.5 font-mono text-[11px] text-[#142B50]"
+                      className="w-full rounded border border-[#E2E0DA] bg-white px-2.5 py-1.5 font-mono text-[11px]"
                     />
                   </div>
                 )}
 
-                <p className="text-xs text-[#5B6B82]">
-                  {detail.category} • Block {detail.block}, Floor {detail.floor},{" "}
-                  Room {detail.room_number} • Filed{" "}
-                  {formatDate(detail.created_at)}
+                <p className="font-mono text-[11px] text-[#85848A]">
+                  {detail.category} · {formatLocationCode(detail.block, detail.floor, detail.room_number)} · {formatDate(detail.created_at)}
                 </p>
 
-                <div className="rounded-xl border border-[#E8EEF8] bg-[#F8FAFC] p-3.5">
+                <div className="rounded-md border border-[#E2E0DA] bg-[#F6F5F1]/60 p-3.5">
                   <LifecycleStepper status={detail.status} />
                 </div>
 
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[#5B6B82]">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-[#85848A]">
                     Description
                   </p>
-                  <p className="mt-1 text-sm leading-6 text-[#24364F]">
+                  <p className="mt-1 text-sm leading-6 text-[#161618]">
                     {detail.description}
                   </p>
                   {detail.photo_url && (
                     <div className="mt-3">
-                      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#5B6B82]">
-                        Submitted Complaint Photo
+                      <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-[#85848A]">
+                        Complaint photo
                       </p>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={detail.photo_url}
                         alt={`Photo for ${detail.ticket_code}`}
-                        className="max-h-64 w-full rounded-xl border border-[#DCE4F0] object-contain"
+                        className="max-h-60 w-full rounded-md border border-[#E2E0DA] object-contain"
                       />
                     </div>
                   )}
                 </div>
 
                 {detail.resolution_remarks && (
-                  <div className="rounded-xl border border-purple-200 bg-purple-50 p-3.5 text-sm text-purple-950">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-purple-800">
-                      Maintainer Resolution Remarks
+                  <div className="rounded-md border border-[#C5D6D4] border-l-2 border-l-[#1C4946] bg-[#EBF1F0] p-3 text-xs text-[#1C4946]">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider">
+                      Resolution remarks
                     </p>
-                    <p className="mt-1">{detail.resolution_remarks}</p>
+                    <p className="mt-1 text-sm text-[#161618]">
+                      {detail.resolution_remarks}
+                    </p>
                   </div>
                 )}
 
                 {completionPhotos.length > 0 && (
                   <div>
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#5B6B82]">
-                      Completion &amp; Repair Photos
+                    <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[#85848A]">
+                      Completion photos
                     </p>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       {completionPhotos.map((u) => (
                         <figure
                           key={u.id}
-                          className="overflow-hidden rounded-xl border border-[#DCE4F0] bg-[#F8FAFC]"
+                          className="overflow-hidden rounded-md border border-[#E2E0DA] bg-[#F6F5F1]"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={u.photo_url as string}
                             alt={`Repair update for ${detail.ticket_code}`}
-                            className="h-44 w-full object-contain"
+                            className="h-40 w-full object-contain"
                           />
-                          <figcaption className="border-t border-[#E8EEF8] px-3 py-2 text-[11px] text-[#5B6B82]">
-                            {u.author_name} • {formatShortDate(u.created_at)}
+                          <figcaption className="border-t border-[#E2E0DA] px-2.5 py-1.5 font-mono text-[10px] text-[#5C5C62]">
+                            {u.author_name} · {formatShortDate(u.created_at)}
                           </figcaption>
                         </figure>
                       ))}
@@ -2118,60 +2012,58 @@ export function HostellerPortal({
                 )}
 
                 {detail.rejection_reason && (
-                  <div className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-900">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-rose-800">
-                      Rejection Reason
+                  <div className="rounded-md border border-[#E3CCCC] border-l-2 border-l-[#8F3A3A] bg-[#F7EDED] p-3 text-xs text-[#722C2C]">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider">
+                      Rejection reason
                     </p>
-                    <p className="mt-1">{detail.rejection_reason}</p>
+                    <p className="mt-1 text-sm">{detail.rejection_reason}</p>
                   </div>
                 )}
 
                 {detail.force_close_reason && (
-                  <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-950">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">
-                      Closed via Warden Override
+                  <div className="rounded-md border border-[#E4D7BE] border-l-2 border-l-[#9A6E26] bg-[#F7F3EA] p-3 text-xs text-[#5C4415]">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider">
+                      Force close reason
                     </p>
-                    <p className="mt-1">{detail.force_close_reason}</p>
+                    <p className="mt-1 text-sm">{detail.force_close_reason}</p>
                   </div>
                 )}
 
-                {/* Student Verify / Reopen Panel */}
                 {detail.status === "AWAITING_VERIFICATION" &&
                   detail.reporter_id === user.id && (
-                    <div className="space-y-3 rounded-2xl border border-purple-200 bg-purple-50/70 p-4">
-                      <h3 className="text-sm font-bold text-[#142B50]">
-                        Verify Resolution
-                      </h3>
-                      <p className="text-xs text-[#5B6B82]">
-                        Only you can confirm this repair is complete. Verify &amp;
-                        close if fixed, or reopen the issue with a mandatory
-                        reason if it persists.
-                      </p>
+                    <div className="space-y-3 rounded-md border border-[#C5D6D4] bg-[#EBF1F0]/60 p-4">
+                      <div>
+                        <h3 className="text-sm font-semibold text-[#161618]">
+                          Verify resolution
+                        </h3>
+                        <p className="text-xs text-[#5C5C62]">
+                          Close if resolved, or reopen with a reason if the issue persists.
+                        </p>
+                      </div>
 
                       <input
                         value={verifyNote}
                         onChange={(e) => setVerifyNote(e.target.value)}
-                        placeholder="Optional confirmation note (e.g., Flow looks good now)"
-                        className="h-9 w-full rounded-lg border border-[#C7D5E8] bg-white px-3 text-xs"
+                        placeholder="Optional confirmation note"
+                        className="h-9 w-full rounded-md border border-[#E2E0DA] bg-white px-3 text-xs"
                       />
                       <button
                         type="button"
                         disabled={Boolean(actionSaving)}
                         onClick={() => void handleVerifyOrReopen("VERIFY_CLOSE")}
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-60"
+                        className="h-9 w-full rounded-md bg-[#1C4946] px-4 text-xs font-medium text-white hover:bg-[#153835] disabled:opacity-60"
                       >
-                        <CheckCircle2 className="h-4 w-4" />
                         {actionSaving === "VERIFY_CLOSE"
-                          ? "Closing..."
-                          : "Verify & Close"}
+                          ? "Closing…"
+                          : "Verify & close"}
                       </button>
 
-                      <div className="border-t border-purple-200 pt-3">
+                      <div className="border-t border-[#C5D6D4] pt-3">
                         <textarea
                           value={reopenReason}
                           onChange={(e) => setReopenReason(e.target.value)}
-                          placeholder="Reason to reopen (mandatory, at least 5 characters)..."
-                          className="min-h-16 w-full rounded-lg border border-orange-300 bg-white px-3 py-2 text-xs"
+                          placeholder="Mandatory reason to reopen (min 5 chars)"
+                          className="min-h-14 w-full rounded-md border border-[#E5CEC3] bg-white px-3 py-2 text-xs"
                         />
                         <button
                           type="button"
@@ -2180,53 +2072,49 @@ export function HostellerPortal({
                             Boolean(actionSaving)
                           }
                           onClick={() => void handleVerifyOrReopen("REOPEN")}
-                          className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-orange-400 bg-orange-50 px-4 py-2 text-sm font-semibold text-orange-900 hover:bg-orange-100 disabled:opacity-50"
+                          className="mt-2 inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-[#E5CEC3] bg-[#F8EFEA] px-4 text-xs font-medium text-[#833E1E] hover:bg-[#f1e1d8] disabled:opacity-50"
                         >
-                          <RotateCcw className="h-4 w-4" />
+                          <RotateCcw className="h-3.5 w-3.5" />
                           {actionSaving === "REOPEN"
-                            ? "Reopening..."
-                            : "Reopen Issue"}
+                            ? "Reopening…"
+                            : "Reopen issue"}
                         </button>
                       </div>
                     </div>
                   )}
 
-                {/* Combined Timeline (complaint_activity + task_updates) */}
+                {/* Combined Timeline */}
                 <div>
-                  <h3 className="text-sm font-semibold text-[#142B50]">
-                    Combined Timeline
+                  <h3 className="text-[10px] font-semibold uppercase tracking-wider text-[#85848A]">
+                    Timeline
                   </h3>
                   {combinedTimeline.length === 0 ? (
-                    <p className="mt-2 text-xs text-[#5B6B82]">
-                      No timeline events yet.
-                    </p>
+                    <p className="mt-2 text-xs text-[#5C5C62]">No events yet.</p>
                   ) : (
-                    <ol className="mt-3 space-y-3 border-l-2 border-[#DCE4F0] pl-4">
+                    <ol className="mt-2 divide-y divide-[#E2E0DA] border-t border-[#E2E0DA]">
                       {combinedTimeline.map((item) => (
-                        <li key={item.id} className="relative">
-                          <span
-                            className={`absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-white ${
-                              item.kind === "UPDATE"
-                                ? "bg-purple-600"
-                                : "bg-[#1D4E89]"
-                            }`}
-                          />
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-[10px] font-semibold uppercase tracking-wide text-[#5B6B82]">
-                              {item.title}
+                        <li key={item.id} className="py-2.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="font-mono text-[10px] font-medium uppercase text-[#5C5C62]">
+                                {item.title}
+                              </span>
+                              {item.status && (
+                                <StatusBadge
+                                  status={item.status}
+                                  className="!px-1.5 !py-0 !text-[10px]"
+                                />
+                              )}
+                            </div>
+                            <span className="font-mono text-[10px] text-[#85848A]">
+                              {formatDate(item.createdAt)}
                             </span>
-                            {item.status && (
-                              <StatusBadge
-                                status={item.status}
-                                className="!px-2 !py-0 !text-[10px]"
-                              />
-                            )}
                           </div>
-                          <p className="mt-0.5 text-sm text-[#24364F]">
+                          <p className="mt-1 text-sm text-[#161618]">
                             {item.message}
                           </p>
-                          <p className="text-[11px] text-[#5B6B82]">
-                            {item.actorLabel} • {formatDate(item.createdAt)}
+                          <p className="text-[11px] text-[#85848A]">
+                            {item.actorLabel}
                           </p>
                         </li>
                       ))}
@@ -2234,27 +2122,24 @@ export function HostellerPortal({
                   )}
                 </div>
 
-                {/* Follow-up Comment box */}
                 {detail.reporter_id === user.id && (
                   <form
                     onSubmit={handlePostComment}
-                    className="flex flex-col gap-2 border-t border-[#E8EEF8] pt-4 sm:flex-row"
+                    className="flex flex-col gap-2 border-t border-[#E2E0DA] pt-4 sm:flex-row"
                   >
                     <input
                       value={commentText}
                       onChange={(e) => setCommentText(e.target.value)}
-                      placeholder="Add a follow-up comment..."
-                      className="h-10 flex-1 rounded-lg border border-[#C7D5E8] px-3 text-sm"
+                      placeholder="Add follow-up comment…"
+                      className="h-9 flex-1 rounded-md border border-[#E2E0DA] px-3 text-sm outline-none focus:border-[#1C4946]"
                     />
                     <button
                       type="submit"
                       disabled={postingComment || !commentText.trim()}
                       aria-label="Post follow-up comment"
-                      className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#142B50] px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                      className="h-9 shrink-0 rounded-md bg-[#161618] px-4 text-xs font-medium text-white hover:bg-[#2B2B2F] disabled:opacity-50"
                     >
-                      <MessageSquare className="h-4 w-4" />
-                      <span>{postingComment ? "Posting..." : "Send"}</span>
-                      {!postingComment && <Send className="h-3.5 w-3.5" />}
+                      {postingComment ? "Posting…" : "Post"}
                     </button>
                   </form>
                 )}

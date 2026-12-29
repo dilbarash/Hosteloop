@@ -16,7 +16,7 @@ export function SyncStatus({ userId, onNavy = false }: { userId: string; onNavy?
     return (
       <div
         role="status"
-        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-[#142B50]"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-[#161618]"
       >
         <p className="flex min-w-0 items-start gap-2.5">
           <WifiOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -40,8 +40,8 @@ export function SyncStatus({ userId, onNavy = false }: { userId: string; onNavy?
       aria-label="Refresh tasks"
       className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${
         onNavy
-          ? "text-blue-100 hover:text-white focus-visible:outline-white"
-          : "text-[#5B6B82] hover:text-[#142B50] focus-visible:outline-[#1D4E89]"
+          ? "text-[#B7C2C0] hover:text-white focus-visible:outline-white"
+          : "text-[#5C5C62] hover:text-[#161618] focus-visible:outline-[#1C4946]"
       }`}
     >
       <RefreshCw

@@ -1,10 +1,9 @@
 import Link from "next/link";
-import { ChevronRight, Clock, MapPin, PauseCircle, RotateCcw, ShieldAlert } from "lucide-react";
+import { ChevronRight, Clock, PauseCircle, RotateCcw, ShieldAlert } from "lucide-react";
 import { PriorityBadge } from "@/components/shared/PriorityBadge";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import type { ComplaintView } from "@/types/hostelloop";
 import { stagger } from "./MotionStyles";
-import { CATEGORY_ICONS } from "./icons";
 import { rememberList } from "./returnTo";
 import { formatDate } from "./ui";
 import {
@@ -13,7 +12,6 @@ import {
   dueText,
   isFinished,
   isLate,
-  placeOf,
   wasSentBack,
   type FactsById,
 } from "./tasks";
@@ -31,13 +29,13 @@ export function DueText({
     const { at, exact } = completion(task, facts);
     return (
       <>
-        {exact ? "Completed" : "Last changed"} {formatDate(at)}
+        {exact ? "Completed" : "Updated"} {formatDate(at)}
       </>
     );
   }
-  if (task.status === "REJECTED") return <>Rejected by the warden</>;
+  if (task.status === "REJECTED") return <>Rejected</>;
   return (
-    <span className={isLate(task, now) ? "font-semibold text-rose-700" : undefined}>
+    <span className={isLate(task, now) ? "font-semibold text-[#8F3A3A]" : undefined}>
       {dueText(task, now)}
     </span>
   );
@@ -47,12 +45,12 @@ export function DueText({
 export function Flags({ task, facts }: { task: ComplaintView; facts: FactsById }) {
   const flags = [
     task.is_escalated && !isFinished(task) && { icon: ShieldAlert, text: "Escalated" },
-    wasSentBack(task) && task.status !== "REOPENED" && { icon: RotateCcw, text: "Sent back before" },
+    wasSentBack(task) && task.status !== "REOPENED" && { icon: RotateCcw, text: "Reopened before" },
     currentFacts(task, facts)?.hold && { icon: PauseCircle, text: "On hold" },
   ].filter((flag) => flag !== false && flag !== null && flag !== undefined && flag !== "");
   return flags.map(({ icon: Icon, text }) => (
-    <span key={text} className="inline-flex items-center gap-1 text-xs font-semibold text-[#142B50]">
-      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+    <span key={text} className="inline-flex items-center gap-1 rounded border border-[#E2E0DA] bg-[#F0EFEA] px-1.5 py-0.5 text-[10px] font-medium text-[#161618]">
+      <Icon className="h-3 w-3" aria-hidden="true" />
       {text}
     </span>
   ));
@@ -73,42 +71,42 @@ export function TaskCard({
   compact?: boolean;
   listName?: string;
 }) {
-  const Icon = CATEGORY_ICONS[task.category];
+  const late = isLate(task, now);
   return (
     <li style={stagger(Math.min(index, 5))} className="hl-rise">
       <Link
         href={`/maintainer/tasks/${task.id}`}
         onClick={() => rememberList(listName)}
-        className={`group flex items-start gap-3.5 rounded-2xl bg-white ring-1 transition-shadow hover:ring-2 hover:ring-[#1D4E89] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4E89] ${
-          compact ? "px-4 py-3" : "p-4 sm:p-5"
-        } ${isLate(task, now) ? "ring-rose-300" : "ring-[#DCE4F0]"}`}
+        className={`group flex items-center gap-3 rounded-lg border bg-white transition-colors hover:bg-[#F6F5F1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1C4946] ${
+          compact ? "px-3.5 py-2.5" : "px-4 py-3.5"
+        } ${late ? "border-[#E3CCCC] border-l-2 border-l-[#8F3A3A]" : "border-[#E2E0DA]"}`}
       >
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E8EEF8] text-[#1D4E89]">
-          <Icon className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-semibold break-words text-[#142B50]">{task.title}</span>
-          <span className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#43536B]">
-            <span className="flex items-start gap-1.5">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              {placeOf(task)}
+        <div className="min-w-0 flex-1">
+          {/* Oversized field-worker ticket ID + block/room tag */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-sm font-semibold tracking-tight text-[#161618]">
+              {task.ticket_code}
             </span>
-            <span className="flex items-start gap-1.5">
-              <Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>
-                <DueText task={task} facts={facts} now={now} />
-              </span>
+            <span className="rounded border border-[#E2E0DA] bg-[#F0EFEA] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#161618]">
+              {task.block} · F{task.floor} · {task.room_number}
             </span>
-          </span>
-          <span className={`flex flex-wrap items-center gap-2 ${compact ? "mt-2" : "mt-3"}`}>
+            <span className="text-[11px] text-[#85848A]">{task.category}</span>
+          </div>
+
+          <p className="mt-1.5 font-semibold break-words text-[#161618]">{task.title}</p>
+
+          <div className={`flex flex-wrap items-center gap-2 ${compact ? "mt-1.5" : "mt-2"}`}>
             <StatusBadge status={task.status} />
             {isFinished(task) ? null : <PriorityBadge priority={task.priority} />}
             <Flags task={task} facts={facts} />
-            {compact ? null : <span className="text-xs text-[#5B6B82]">{task.ticket_code}</span>}
-          </span>
-        </span>
+            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#5C5C62]">
+              <Clock className="h-3 w-3 shrink-0 text-[#85848A]" aria-hidden="true" />
+              <DueText task={task} facts={facts} now={now} />
+            </span>
+          </div>
+        </div>
         <ChevronRight
-          className="mt-3 h-5 w-5 shrink-0 text-[#5B6B82] transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+          className="h-4 w-4 shrink-0 text-[#85848A] transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
           aria-hidden="true"
         />
       </Link>

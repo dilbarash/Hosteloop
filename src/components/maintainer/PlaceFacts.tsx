@@ -11,7 +11,7 @@ export function PlaceFacts({ task }: { task: ComplaintView }) {
         ["Room", task.room_number || "Not given"],
       ].map(([term, value]) => (
         <div key={term} className="min-w-0">
-          <dt className="text-blue-100">{term}</dt>
+          <dt className="text-[#B7C2C0]">{term}</dt>
           <dd className="text-xl font-bold break-words">{value}</dd>
         </div>
       ))}

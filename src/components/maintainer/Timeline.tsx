@@ -63,25 +63,25 @@ export function Timeline({ activity }: { activity: ActivityView[] }) {
           return (
             <li key={item.id} className="relative flex gap-3.5 pb-5 last:pb-0">
               {i < items.length - 1 ? (
-                <span className="absolute top-9 bottom-0 left-[17px] w-0.5 bg-[#DCE4F0]" aria-hidden="true" />
+                <span className="absolute top-9 bottom-0 left-[17px] w-0.5 bg-[#E2E0DA]" aria-hidden="true" />
               ) : null}
               <span
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
                   item.action === "REOPENED"
                     ? "bg-orange-100 text-orange-900"
                     : i === 0
-                      ? "bg-[#142B50] text-white"
-                      : "bg-[#E8EEF8] text-[#1D4E89]"
+                      ? "bg-[#161618] text-white"
+                      : "bg-[#F0EFEA] text-[#1C4946]"
                 }`}
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
               </span>
               <div className="min-w-0 pt-1 text-sm">
-                <p className="font-semibold text-[#142B50]">{kindOf(item)}</p>
-                <p className="mt-0.5 max-w-prose leading-relaxed break-words whitespace-pre-line text-[#0F1E36]">
+                <p className="font-semibold text-[#161618]">{kindOf(item)}</p>
+                <p className="mt-0.5 max-w-prose leading-relaxed break-words whitespace-pre-line text-[#161618]">
                   {item.message}
                 </p>
-                <p className="mt-1 text-[#5B6B82]">
+                <p className="mt-1 text-[#5C5C62]">
                   {fromStudent ? ANONYMISED_REPORTER_LABEL : item.actor_name},{" "}
                   {formatDate(item.created_at)}
                 </p>

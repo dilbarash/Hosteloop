@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle } from "lucide-react";
 import type { AnalyticsSummary, ComplaintView } from "@/types/hostelloop";
 import { EmptyState } from "@/components/shared/EmptyState";
 
@@ -64,16 +63,15 @@ export function AnalyticsDashboard() {
   }, [complaints]);
 
   if (loading) {
-    return <div className="rounded-2xl border border-[#DCE4F0] bg-white p-8 text-sm text-[#5B6B82]">Loading analytics...</div>;
+    return <div className="rounded-lg border border-[#E2E0DA] bg-white p-8 text-xs text-[#5C5C62]">Loading analytics…</div>;
   }
 
   if (error || !analytics) {
     return (
       <EmptyState
-        icon={AlertTriangle}
         title="Unable to load analytics"
         description={error || "Analytics data is unavailable."}
-        action={<button type="button" onClick={() => setReloadKey((key) => key + 1)} className="rounded-lg bg-[#142B50] px-4 py-2 text-sm font-semibold text-white">Try again</button>}
+        action={<button type="button" onClick={() => setReloadKey((key) => key + 1)} className="rounded-md bg-[#1C4946] px-3.5 py-2 text-xs font-medium text-white">Retry</button>}
       />
     );
   }
@@ -89,38 +87,43 @@ export function AnalyticsDashboard() {
   const ackHours = analytics.avg_acknowledgement_hours ?? null;
 
   const metrics = [
-    { label: "Avg acknowledgement time", value: ackHours === null ? "No data" : `${ackHours} hrs` },
-    { label: "Avg resolution time", value: analytics.avg_resolution_hours === null ? "No data" : `${analytics.avg_resolution_hours} hrs` },
+    { label: "Avg ack time", value: ackHours === null ? "—" : `${ackHours}h` },
+    { label: "Avg resolution", value: analytics.avg_resolution_hours === null ? "—" : `${analytics.avg_resolution_hours}h` },
     { label: "Reopen rate", value: `${reopenRate.toFixed(1)}%` },
     { label: "Resolution rate", value: `${resolutionRate.toFixed(1)}%` },
   ];
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 divide-x divide-y divide-[#E2E0DA] overflow-hidden rounded-lg border border-[#E2E0DA] bg-white lg:grid-cols-4 lg:divide-y-0">
         {metrics.map((metric) => (
-          <div key={metric.label} className="rounded-xl border border-[#DCE4F0] bg-white p-4">
-            <p className="text-xs font-medium text-[#5B6B82]">{metric.label}</p>
-            <p className="mt-2 text-xl font-bold text-[#142B50]">{metric.value}</p>
+          <div key={metric.label} className="px-4 py-3.5 sm:px-5">
+            <p className="text-[11px] font-medium text-[#5C5C62]">{metric.label}</p>
+            <p className="mt-1 font-mono text-2xl font-semibold tracking-tight text-[#161618] tabular-nums">
+              {metric.value}
+            </p>
           </div>
         ))}
       </div>
 
       <div className="grid gap-5 xl:grid-cols-2">
-        <section className="rounded-2xl border border-[#DCE4F0] bg-white p-4">
-          <h2 className="font-semibold text-[#142B50]">Recurring categories</h2>
+        <section className="rounded-lg border border-[#E2E0DA] bg-white p-4 sm:p-5">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5C5C62]">By category</h2>
           {analytics.by_category.length === 0 ? (
-            <p className="mt-4 text-sm text-[#5B6B82]">No category data.</p>
+            <p className="mt-4 text-xs text-[#5C5C62]">No category data.</p>
           ) : (
-            <div className="mt-5 space-y-4">
-              {analytics.by_category.map((item) => (
+            <div className="mt-4 space-y-3.5">
+              {analytics.by_category.map((item, idx) => (
                 <div key={item.category}>
-                  <div className="mb-1 flex justify-between text-xs text-[#5B6B82]">
-                    <span>{item.category}</span>
-                    <span className="font-semibold">{item.count}</span>
+                  <div className="mb-1 flex justify-between text-xs">
+                    <span className="font-medium text-[#161618]">{item.category}</span>
+                    <span className="font-mono text-[#5C5C62]">{item.count}</span>
                   </div>
-                  <div className="h-2.5 overflow-hidden rounded-full bg-[#E8EEF8]">
-                    <div className="h-full rounded-full bg-[#1D4E89]" style={{ width: `${(item.count / maxCategory) * 100}%` }} />
+                  <div className="h-2 overflow-hidden rounded-sm bg-[#F0EFEA]">
+                    <div
+                      className={`h-full rounded-sm ${idx === 0 ? "bg-[#1C4946]" : "bg-[#6E7D7B]"}`}
+                      style={{ width: `${(item.count / maxCategory) * 100}%` }}
+                    />
                   </div>
                 </div>
               ))}
@@ -128,18 +131,21 @@ export function AnalyticsDashboard() {
           )}
         </section>
 
-        <section className="rounded-2xl border border-[#DCE4F0] bg-white p-4">
-          <h2 className="font-semibold text-[#142B50]">Complaint trend — 14 days</h2>
+        <section className="rounded-lg border border-[#E2E0DA] bg-white p-4 sm:p-5">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5C5C62]">14-day intake</h2>
           {complaints.length === 0 ? (
-            <p className="mt-4 text-sm text-[#5B6B82]">No complaint trend data.</p>
+            <p className="mt-4 text-xs text-[#5C5C62]">No trend data.</p>
           ) : (
-            <div className="mt-5 overflow-x-auto pb-4">
-              <div className="flex h-52 min-w-[440px] items-end gap-2 pr-2">
+            <div className="mt-4 overflow-x-auto pb-4">
+              <div className="flex h-48 min-w-[440px] items-end gap-2 pr-2">
                 {trend.map((item) => (
                   <div key={item.key} className="flex min-w-0 flex-1 flex-col items-center justify-end">
-                    <span className="mb-1 text-[10px] font-semibold text-[#5B6B82]">{item.count}</span>
-                    <div className="w-full max-w-7 rounded-t bg-[#1D4E89]" style={{ height: `${item.count === 0 ? 4 : (item.count / maxTrend) * 150}px` }} />
-                    <span className="mt-2 origin-top -rotate-45 text-[9px] whitespace-nowrap text-[#7C8CA3]">{item.label}</span>
+                    <span className="mb-1 font-mono text-[10px] text-[#5C5C62]">{item.count}</span>
+                    <div
+                      className={`w-full max-w-6 rounded-t-sm ${item.count > 0 ? "bg-[#1C4946]" : "bg-[#E2E0DA]"}`}
+                      style={{ height: `${item.count === 0 ? 3 : (item.count / maxTrend) * 140}px` }}
+                    />
+                    <span className="mt-2 origin-top -rotate-45 font-mono text-[9px] whitespace-nowrap text-[#85848A]">{item.label}</span>
                   </div>
                 ))}
               </div>
@@ -148,20 +154,23 @@ export function AnalyticsDashboard() {
         </section>
       </div>
 
-      {/* Maintainer Workload Breakdown */}
-      <section className="rounded-2xl border border-[#DCE4F0] bg-white p-4">
-        <h2 className="font-semibold text-[#142B50]">Maintainer workload</h2>
+      <section className="overflow-hidden rounded-lg border border-[#E2E0DA] bg-white">
+        <div className="border-b border-[#E2E0DA] px-4 py-3">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5C5C62]">Maintainer workload</h2>
+        </div>
         {analytics.maintainer_workload.length === 0 ? (
-          <p className="mt-3 text-sm text-[#5B6B82]">No active maintainers found.</p>
+          <p className="px-4 py-5 text-xs text-[#5C5C62]">No active maintainers found.</p>
         ) : (
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="divide-y divide-[#E2E0DA]">
             {analytics.maintainer_workload.map((m) => (
-              <div key={m.maintainer_id} className="rounded-xl border border-[#E8EEF8] bg-[#F8FAFC] p-3.5">
-                <p className="font-semibold text-[#142B50]">{m.full_name}</p>
-                <p className="text-xs text-[#5B6B82]">{m.department ?? "General"}</p>
-                <div className="mt-3 flex gap-4 text-xs">
-                  <span className="font-semibold text-[#1D4E89]">{m.active_count} active</span>
-                  <span className="font-semibold text-emerald-700">{m.closed_count} closed</span>
+              <div key={m.maintainer_id} className="flex items-center justify-between gap-4 px-4 py-3">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-[#161618]">{m.full_name}</p>
+                  <p className="text-xs text-[#85848A]">{m.department ?? "General"}</p>
+                </div>
+                <div className="flex shrink-0 gap-4 font-mono text-xs">
+                  <span className="text-[#161618]">{m.active_count} active</span>
+                  <span className="text-[#2F6A4F]">{m.closed_count} closed</span>
                 </div>
               </div>
             ))}

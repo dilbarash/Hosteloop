@@ -35,7 +35,7 @@ export function TicketPhoto({ url, alt }: { url: string; alt: string }) {
 
   if (!isOwnPhoto(url)) {
     return (
-      <div className="mt-2 flex aspect-[4/3] flex-col items-center justify-center gap-3 rounded-2xl bg-[#F1F4F8] p-4 text-center text-sm text-[#43536B]">
+      <div className="mt-2 flex aspect-[4/3] flex-col items-center justify-center gap-3 rounded-lg bg-[#F6F5F1] p-4 text-center text-sm text-[#5C5C62]">
         <ImageOff className="h-6 w-6" aria-hidden="true" />
         This photo is hidden because it isn&apos;t stored in HostelLoop.
       </div>
@@ -44,7 +44,7 @@ export function TicketPhoto({ url, alt }: { url: string; alt: string }) {
 
   if (state === "failed") {
     return (
-      <div className="mt-2 flex aspect-[4/3] flex-col items-center justify-center gap-3 rounded-2xl bg-[#F1F4F8] p-4 text-center text-sm text-[#43536B]">
+      <div className="mt-2 flex aspect-[4/3] flex-col items-center justify-center gap-3 rounded-lg bg-[#F6F5F1] p-4 text-center text-sm text-[#5C5C62]">
         <ImageOff className="h-6 w-6" aria-hidden="true" />
         This photo didn&apos;t load.
         <button
@@ -67,7 +67,7 @@ export function TicketPhoto({ url, alt }: { url: string; alt: string }) {
         type="button"
         onClick={() => dialog.current?.showModal()}
         aria-label={`Enlarge photo: ${alt}`}
-        className={`group relative mt-2 block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#E1E8F2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D4E89] ${
+        className={`group relative mt-2 block aspect-[4/3] w-full overflow-hidden rounded-lg bg-[#E1E8F2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1C4946] ${
           state === "loading" ? "motion-safe:animate-pulse" : ""
         }`}
       >
@@ -85,7 +85,7 @@ export function TicketPhoto({ url, alt }: { url: string; alt: string }) {
             state === "ready" ? "" : "opacity-0"
           }`}
         />
-        <span className="absolute right-2 bottom-2 flex h-9 w-9 items-center justify-center rounded-lg bg-[#142B50] text-white">
+        <span className="absolute right-2 bottom-2 flex h-9 w-9 items-center justify-center rounded-lg bg-[#161618] text-white">
           <Expand className="h-4 w-4" aria-hidden="true" />
         </span>
       </button>
@@ -95,7 +95,7 @@ export function TicketPhoto({ url, alt }: { url: string; alt: string }) {
         onClick={(e) => {
           if (e.target === dialog.current) dialog.current.close();
         }}
-        className="m-auto max-h-[92dvh] max-w-[94vw] overflow-visible rounded-2xl bg-white p-2 backdrop:bg-[#0F1E36]/80"
+        className="m-auto max-h-[92dvh] max-w-[94vw] overflow-visible rounded-lg bg-white p-2 backdrop:bg-[#161618]/80"
       >
         <Image
           src={url}
@@ -104,7 +104,7 @@ export function TicketPhoto({ url, alt }: { url: string; alt: string }) {
           height={1200}
           unoptimized
           referrerPolicy="no-referrer"
-          className="h-auto max-h-[80dvh] w-auto max-w-full rounded-xl object-contain"
+          className="h-auto max-h-[80dvh] w-auto max-w-full rounded-md object-contain"
         />
         <form method="dialog" className="mt-2 flex justify-end">
           <button className={secondaryButton}>

@@ -17,7 +17,7 @@ async function WardenComplaintDetailContent({ params }: PageProps) {
 
 export default function WardenComplaintDetailPage({ params }: PageProps) {
   return (
-    <Suspense fallback={<div className="text-sm text-[#5B6B82]">Loading complaint...</div>}>
+    <Suspense fallback={<div className="text-sm text-[#5C5C62]">Loading complaint...</div>}>
       <WardenComplaintDetailContent params={params} />
     </Suspense>
   );

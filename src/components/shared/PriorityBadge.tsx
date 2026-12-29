@@ -1,11 +1,16 @@
-import { AlertTriangle, ArrowDown, Minus } from "lucide-react";
 import { PRIORITY_LABELS } from "@/lib/constants";
 import type { ComplaintPriority } from "@/types/hostelloop";
 
 const PRIORITY_STYLES: Record<ComplaintPriority, string> = {
-  LOW: "bg-slate-100 text-slate-700 border-slate-200",
-  MEDIUM: "bg-[#E8EEF8] text-[#1D4E89] border-[#C6D4EC]",
-  HIGH: "bg-rose-50 text-rose-700 border-rose-200",
+  LOW: "bg-[#F4F3EF] text-[#5C5C62] border-[#E2E0DA]",
+  MEDIUM: "bg-[#F6F2E9] text-[#72531F] border-[#E2D8C3]",
+  HIGH: "bg-[#F7EDED] text-[#7C2D2D] border-[#E2CACA]",
+};
+
+const PRIORITY_BARS: Record<ComplaintPriority, string> = {
+  LOW: "bg-[#9A99A0]",
+  MEDIUM: "bg-[#A3762C]",
+  HIGH: "bg-[#9E3535]",
 };
 
 interface PriorityBadgeProps {
@@ -16,11 +21,12 @@ interface PriorityBadgeProps {
 export function PriorityBadge({ priority, className = "" }: PriorityBadgeProps) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${PRIORITY_STYLES[priority]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium leading-4 whitespace-nowrap ${PRIORITY_STYLES[priority]} ${className}`}
     >
-      {priority === "HIGH" && <AlertTriangle className="h-3 w-3 shrink-0" />}
-      {priority === "MEDIUM" && <Minus className="h-3 w-3 shrink-0" />}
-      {priority === "LOW" && <ArrowDown className="h-3 w-3 shrink-0" />}
+      <span
+        className={`h-2.5 w-0.5 shrink-0 rounded-sm ${PRIORITY_BARS[priority]}`}
+        aria-hidden="true"
+      />
       {PRIORITY_LABELS[priority]}
     </span>
   );

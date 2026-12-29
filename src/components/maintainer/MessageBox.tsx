@@ -91,7 +91,7 @@ export function MessageBox({
         aria-describedby={`${id}-help`}
         className={`${fieldClass} disabled:opacity-60`}
       />
-      <p id={`${id}-help`} className="mt-1.5 text-sm text-[#5B6B82]">
+      <p id={`${id}-help`} className="mt-1.5 text-sm text-[#5C5C62]">
         Both of them can read this, so leave out names and phone numbers. Follow your
         hostel&apos;s rules before entering a room.
       </p>

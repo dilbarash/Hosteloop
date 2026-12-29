@@ -58,14 +58,14 @@ const CHOICES: { key: WorkChoice; label: string; hint: string; icon: LucideIcon;
   },
   {
     key: "complete",
-    label: "Mark Work Completed",
+    label: "Mark fixed",
     hint: "Moves it to Awaiting Verification.",
     icon: CheckCircle2,
     ask: "Replaced the washer and tested the tap for 5 minutes",
   },
   {
     key: "hold",
-    label: "On Hold",
+    label: "Put on hold",
     hint: "Stays In Progress, with your reason on record.",
     icon: PauseCircle,
     ask: "The new valve should arrive tomorrow",
@@ -372,19 +372,19 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
     const nearby = nearbyText(task, open);
     return (
       <div className="mx-auto max-w-2xl">
-        <section role="status" className="hl-rise rounded-3xl bg-[#142B50] p-6 text-white sm:p-8">
-          <CheckCircle2 className="hl-pop h-12 w-12 text-[#BFD7F5]" aria-hidden="true" />
+        <section role="status" className="hl-rise rounded-lg bg-[#142322] p-6 text-white sm:p-8">
+          <CheckCircle2 className="hl-pop h-12 w-12 text-[#7FA6A2]" aria-hidden="true" />
           <h2 ref={focusHeading} tabIndex={-1} className="mt-3 text-2xl font-bold outline-none">{DONE[done.choice]}</h2>
-          <p className="mt-1 text-blue-100">
+          <p className="mt-1 text-[#B7C2C0]">
             {task.ticket_code}, {task.title}
           </p>
           {done.choice === "complete" ? (
-            <p className="mt-3 text-sm text-blue-100">
+            <p className="mt-3 text-sm text-[#B7C2C0]">
               The student checks it next. They close the ticket, or send it back to you.
             </p>
           ) : null}
           {done.late ? (
-            <p className="mt-3 text-sm text-blue-100">
+            <p className="mt-3 text-sm text-[#B7C2C0]">
               The connection dropped while saving, but your update is in the task&apos;s history.
             </p>
           ) : null}
@@ -392,8 +392,8 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
         {open[0] ? (
           <section className={`${cardClass} mt-4`}>
             <h3 className={headingClass}>Next recommended task</h3>
-            <p className="mt-2 font-semibold break-words text-[#142B50]">{open[0].title}</p>
-            <p className="text-sm text-[#43536B]">{placeOf(open[0])}</p>
+            <p className="mt-2 font-semibold break-words text-[#161618]">{open[0].title}</p>
+            <p className="text-sm text-[#5C5C62]">{placeOf(open[0])}</p>
             <Link href={`/maintainer/tasks/${open[0].id}`} className={`${primaryButton} mt-4 w-full sm:w-auto`}>
               Open next task
             </Link>
@@ -426,13 +426,16 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
   }
 
   const summary = (
-    <div className="mt-1 rounded-3xl bg-[#142B50] p-5 text-white sm:p-6">
-      <div className="flex flex-wrap items-center gap-2.5">
-        <span className="text-sm font-semibold">{task.ticket_code}</span>
+    <div className="mt-1 rounded-lg border border-[#253634] bg-[#142322] p-5 text-white sm:p-6">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-mono text-base font-semibold tracking-tight">{task.ticket_code}</span>
+        <span className="rounded-md border border-white/20 bg-white/10 px-2 py-0.5 font-mono text-xs text-[#EBF1F0]">
+          {task.block} · F{task.floor} · {task.room_number}
+        </span>
         <StatusBadge status={task.status} />
       </div>
-      <h2 className="mt-2 text-lg font-bold break-words sm:text-xl">{task.title}</h2>
-      <p className="text-sm text-blue-100">{placeOf(task)}</p>
+      <h2 className="mt-2 text-lg font-semibold tracking-tight break-words">{task.title}</h2>
+      <p className="mt-1 font-mono text-xs text-[#B7C2C0]">{placeOf(task)}</p>
     </div>
   );
 
@@ -442,7 +445,7 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
         {back}
         {summary}
         <div className={`${cardClass} mt-4`}>
-          <p className="text-[#142B50]">
+          <p className="text-[#161618]">
             {task.status === "AWAITING_VERIFICATION"
               ? "This task is with the student to check, so it can't be updated now. If they send it back, you can update it again."
               : `This task is ${STATUS_LABELS[task.status].toLowerCase()}, so it can't be updated.`}
@@ -465,7 +468,7 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
         </div>
       ) : null}
       {changed && !isSaving ? (
-        <div role="alert" className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm text-[#142B50]">
+        <div role="alert" className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-5 text-sm text-[#161618]">
           <p className="font-semibold">This task changed while you were writing</p>
           {changes.length > 0 ? (
             <ul className="mt-2 list-disc space-y-1 pl-5 break-words">
@@ -493,7 +496,7 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
         </div>
       ) : null}
       {unsure ? (
-        <div role="alert" className="mt-4 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm text-[#142B50]">
+        <div role="alert" className="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-5 text-sm text-[#161618]">
           <p className="font-semibold">We can&apos;t tell yet if your update was saved</p>
           <p className="mt-1">
             The connection dropped before an answer arrived. Check first, so it isn&apos;t recorded
@@ -528,21 +531,21 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
     ];
     return (
       <div className="mx-auto max-w-2xl">
-        <h2 ref={focusHeading} tabIndex={-1} className="text-xl font-bold text-[#142B50] outline-none">Check before you send</h2>
+        <h2 ref={focusHeading} tabIndex={-1} className="text-xl font-bold text-[#161618] outline-none">Check before you send</h2>
         {alerts}
         <section aria-busy={saving !== null} className={`${cardClass} mt-4`}>
           <dl className="space-y-4">
             {facts.map(([term, value]) => (
               <div key={term}>
-                <dt className="text-sm text-[#5B6B82]">{term}</dt>
-                <dd className="font-medium break-words whitespace-pre-line text-[#142B50]">{value}</dd>
+                <dt className="text-sm text-[#5C5C62]">{term}</dt>
+                <dd className="font-medium break-words whitespace-pre-line text-[#161618]">{value}</dd>
               </div>
             ))}
             <div>
-              <dt className="text-sm text-[#5B6B82]">Photo</dt>
-              <dd className="font-medium text-[#142B50]">
+              <dt className="text-sm text-[#5C5C62]">Photo</dt>
+              <dd className="font-medium text-[#161618]">
                 {photo.status === "ready" ? (
-                  <PhotoPreview file={photo.file} className="mt-1.5 aspect-[4/3] w-full max-w-xs rounded-xl" />
+                  <PhotoPreview file={photo.file} className="mt-1.5 aspect-[4/3] w-full max-w-xs rounded-md" />
                 ) : (
                   "No photo"
                 )}
@@ -589,7 +592,7 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
       {alerts}
 
       {offer ? (
-        <div className="mt-4 rounded-2xl bg-[#E8EEF8] p-5 text-sm text-[#142B50]">
+        <div className="mt-4 rounded-lg bg-[#F0EFEA] p-5 text-sm text-[#161618]">
           <p className="font-semibold">An unfinished work update was found.</p>
           <p className="mt-1">
             Written {formatDate(offer.savedAt)} on this device. It hasn&apos;t been sent. Photos
@@ -641,7 +644,7 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
                   <Icon className="h-6 w-6 shrink-0" aria-hidden="true" />
                   <span>
                     <span className="block text-sm font-semibold">{label}</span>
-                    <span className="mt-0.5 block text-sm font-normal text-[#5B6B82] group-has-checked:text-blue-100">
+                    <span className="mt-0.5 block text-sm font-normal text-[#5C5C62] group-has-checked:text-[#B7C2C0]">
                       {hint}
                     </span>
                   </span>
@@ -649,7 +652,7 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
               ))}
             </div>
             {fieldError("choice")}
-            <p className="mt-3 flex gap-2 rounded-xl bg-[#E8EEF8] p-3.5 text-sm text-[#142B50]">
+            <p className="mt-3 flex gap-2 rounded-md bg-[#F0EFEA] p-3.5 text-sm text-[#161618]">
               <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               Marking complete sends the ticket for student verification — only the student can close
               it.
@@ -699,7 +702,7 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
                   aria-describedby={`${fieldId}-date-help${errors.followUp ? ` ${fieldId}-followUp` : ""}`}
                   className={`${fieldClass} sm:max-w-56`}
                 />
-                <p id={`${fieldId}-date-help`} className="mt-1.5 text-sm text-[#5B6B82]">
+                <p id={`${fieldId}-date-help`} className="mt-1.5 text-sm text-[#5C5C62]">
                   Written into your note and shown on your dashboard. HostelLoop won&apos;t send a reminder.
                 </p>
                 {fieldError("followUp")}
@@ -748,7 +751,7 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
               <span
                 id={`${fieldId}-count`}
                 className={`mt-1.5 shrink-0 tabular-nums ${
-                  note.length >= REMARKS_LIMIT ? "font-semibold text-rose-700" : "text-[#5B6B82]"
+                  note.length >= REMARKS_LIMIT ? "font-semibold text-rose-700" : "text-[#5C5C62]"
                 }`}
               >
                 {note.length}/{REMARKS_LIMIT}
@@ -759,9 +762,9 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
           {choice === "complete" ? (
             <fieldset className="hl-rise">
               <legend className={labelClass}>Before you leave (optional)</legend>
-              <div className="mt-1.5 divide-y divide-[#E8EEF8] rounded-xl border border-[#DCE4F0] px-4">
+              <div className="mt-1.5 divide-y divide-[#F0EFEA] rounded-md border border-[#E2E0DA] px-4">
                 {CHECKS[task.category].map((check) => (
-                  <label key={check} className="flex min-h-12 cursor-pointer items-center gap-3 text-sm text-[#142B50]">
+                  <label key={check} className="flex min-h-12 cursor-pointer items-center gap-3 text-sm text-[#161618]">
                     <input
                       type="checkbox"
                       checked={checks.includes(check)}
@@ -773,27 +776,27 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
                           )
                         )
                       }
-                      className="h-5 w-5 accent-[#142B50]"
+                      className="h-5 w-5 accent-[#161618]"
                     />
                     {check}
                   </label>
                 ))}
               </div>
-              <p className="mt-1.5 text-sm text-[#5B6B82]">
+              <p className="mt-1.5 text-sm text-[#5C5C62]">
                 Ticked items are added to your note. They aren&apos;t saved separately.
               </p>
             </fieldset>
           ) : null}
 
           {added > 0 && remarks.trim() ? (
-            <div className="rounded-xl bg-[#F1F4F8] p-4 text-sm">
-              <p className="font-semibold text-[#142B50]">Note that will be saved</p>
-              <p className="mt-1 break-words whitespace-pre-line text-[#0F1E36]">{note}</p>
+            <div className="rounded-md bg-[#F6F5F1] p-4 text-sm">
+              <p className="font-semibold text-[#161618]">Note that will be saved</p>
+              <p className="mt-1 break-words whitespace-pre-line text-[#161618]">{note}</p>
             </div>
           ) : null}
 
           {task.is_sensitive ? (
-            <p className="rounded-xl bg-[#E8EEF8] p-3.5 text-sm text-[#142B50]">
+            <p className="rounded-md bg-[#F0EFEA] p-3.5 text-sm text-[#161618]">
               Photos are turned off for this private task, because uploaded photos get a public web
               address. Describe the result in your note instead.
             </p>
@@ -821,7 +824,7 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
             </button>
           </div>
           {dirty && !unkept ? (
-            <p className="text-sm text-[#5B6B82]">
+            <p className="text-sm text-[#5C5C62]">
               Your text is kept on this device until you send it. Photos aren&apos;t.
             </p>
           ) : null}
@@ -835,7 +838,7 @@ function UnsentText({ text }: { text: string }) {
   return (
     <div className={`${cardClass} mt-4`}>
       <p className={headingClass}>Your unsent text</p>
-      <p className="mt-1 break-words whitespace-pre-line text-[#0F1E36]">{text}</p>
+      <p className="mt-1 break-words whitespace-pre-line text-[#161618]">{text}</p>
       <button
         type="button"
         onClick={() => void navigator.clipboard?.writeText(text)}

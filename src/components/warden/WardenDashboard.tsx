@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AlertTriangle, Clock3, Inbox, RefreshCw } from "lucide-react";
 import { ACTIVE_COMPLAINT_STATUSES } from "@/lib/constants";
 import type {
   ActivityView,
@@ -13,11 +12,11 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { PriorityBadge } from "@/components/shared/PriorityBadge";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 
-function isOverdue(c: ComplaintView) {
+function isOverdue(c: ComplaintView, nowMs: number) {
   return (
     ACTIVE_COMPLAINT_STATUSES.includes(c.status) &&
     Boolean(c.due_at) &&
-    new Date(c.due_at as string).getTime() < Date.now()
+    new Date(c.due_at as string).getTime() < nowMs
   );
 }
 
@@ -32,6 +31,7 @@ function formatDate(value: string) {
 export function WardenDashboard() {
   const [complaints, setComplaints] = useState<ComplaintView[]>([]);
   const [activity, setActivity] = useState<ActivityView[]>([]);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
@@ -48,6 +48,7 @@ export function WardenDashboard() {
         const rows = (payload.complaints ?? []) as ComplaintView[];
         if (cancelled) return;
         setComplaints(rows);
+        setNowMs(Date.now());
 
         const recent = [...rows]
           .sort((a, b) => +new Date(b.updated_at) - +new Date(a.updated_at))
@@ -82,8 +83,8 @@ export function WardenDashboard() {
 
   if (loading) {
     return (
-      <div className="rounded-2xl border border-[#DCE4F0] bg-white p-8 text-sm text-[#5B6B82]">
-        Loading warden dashboard...
+      <div className="rounded-lg border border-[#E2E0DA] bg-white p-8 text-xs text-[#5C5C62]">
+        Loading overview…
       </div>
     );
   }
@@ -91,16 +92,15 @@ export function WardenDashboard() {
   if (error) {
     return (
       <EmptyState
-        icon={AlertTriangle}
-        title="Unable to load dashboard"
+        title="Unable to load overview"
         description={error}
         action={
           <button
             type="button"
             onClick={() => setReloadKey((key) => key + 1)}
-            className="rounded-lg bg-[#142B50] px-4 py-2 text-sm font-semibold text-white"
+            className="rounded-md bg-[#1C4946] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#153835]"
           >
-            Try again
+            Retry
           </button>
         }
       />
@@ -112,12 +112,12 @@ export function WardenDashboard() {
   ).length;
   const inProgress = complaints.filter((c) => c.status === "IN_PROGRESS").length;
   const closed = complaints.filter((c) => c.status === "CLOSED").length;
-  const overdue = complaints.filter(isOverdue);
+  const overdue = complaints.filter((c) => isOverdue(c, nowMs));
   const urgent = [...complaints]
-    .filter((c) => c.priority === "HIGH" || isOverdue(c))
+    .filter((c) => c.priority === "HIGH" || isOverdue(c, nowMs))
     .sort(
       (a, b) =>
-        Number(isOverdue(b)) - Number(isOverdue(a)) ||
+        Number(isOverdue(b, nowMs)) - Number(isOverdue(a, nowMs)) ||
         +new Date(b.updated_at) - +new Date(a.updated_at)
     )
     .slice(0, 6);
@@ -126,51 +126,69 @@ export function WardenDashboard() {
     .slice(0, 6);
 
   const kpis = [
-    { label: "Total", value: complaints.length, icon: Inbox },
-    { label: "Pending Action", value: pending, icon: Clock3 },
-    { label: "In Progress", value: inProgress, icon: RefreshCw },
-    { label: "Closed", value: closed, icon: Inbox },
-    { label: "Overdue", value: overdue.length, icon: AlertTriangle },
+    { label: "Total", value: complaints.length },
+    { label: "Pending", value: pending },
+    { label: "In progress", value: inProgress },
+    { label: "Closed", value: closed },
+    { label: "Overdue", value: overdue.length, alert: overdue.length > 0 },
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+    <div className="space-y-5">
+      {/* Plain Typographic KPI Strip */}
+      <div className="grid grid-cols-2 divide-x divide-y divide-[#E2E0DA] overflow-hidden rounded-lg border border-[#E2E0DA] bg-white lg:grid-cols-5 lg:divide-y-0">
         {kpis.map((kpi) => (
-          <div key={kpi.label} className="rounded-xl border border-[#DCE4F0] bg-white p-4">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-[#5B6B82]">{kpi.label}</p>
-              <kpi.icon className="h-4 w-4 text-[#1D4E89]" />
-            </div>
-            <p className="mt-2 text-2xl font-bold text-[#142B50]">{kpi.value}</p>
+          <div key={kpi.label} className="px-4 py-3.5 sm:px-5">
+            <p className="text-[11px] font-medium text-[#5C5C62]">{kpi.label}</p>
+            <p
+              className={`mt-1 font-mono text-2xl font-semibold tracking-tight tabular-nums ${
+                kpi.alert ? "text-[#8F3A3A]" : "text-[#161618]"
+              }`}
+            >
+              {kpi.value}
+            </p>
           </div>
         ))}
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
-        <section className="rounded-2xl border border-[#DCE4F0] bg-white">
-          <div className="border-b border-[#E8EEF8] px-4 py-4">
-            <h2 className="font-semibold text-[#142B50]">Urgent / Overdue</h2>
+      <div className="grid gap-5 xl:grid-cols-[1.15fr_0.85fr]">
+        <section className="overflow-hidden rounded-lg border border-[#E2E0DA] bg-white">
+          <div className="flex items-center justify-between border-b border-[#E2E0DA] px-4 py-3">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5C5C62]">
+              Urgent &amp; overdue
+            </h2>
+            <Link
+              href="/warden/complaints"
+              className="text-xs font-medium text-[#1C4946] hover:underline"
+            >
+              Open queue
+            </Link>
           </div>
           {urgent.length === 0 ? (
             <div className="p-4">
-              <EmptyState title="No urgent complaints" description="There are no high-priority or overdue active tickets." />
+              <EmptyState title="Queue clear" description="No high-priority or overdue active tickets." />
             </div>
           ) : (
-            <div className="divide-y divide-[#E8EEF8]">
+            <div className="divide-y divide-[#E2E0DA]">
               {urgent.map((c) => (
                 <Link
                   key={c.id}
                   href={`/warden/complaints/${c.id}`}
-                  className="flex items-start justify-between gap-3 px-4 py-3 hover:bg-[#F8FAFD]"
+                  className="flex items-start justify-between gap-3 px-4 py-3 transition-colors hover:bg-[#F6F5F1]"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-[#142B50]">{c.title}</p>
-                    <p className="mt-1 text-xs text-[#5B6B82]">{c.ticket_code} • {c.category}</p>
+                    <p className="truncate text-sm font-medium text-[#161618]">{c.title}</p>
+                    <p className="mt-0.5 font-mono text-[11px] text-[#85848A]">
+                      {c.ticket_code} · {c.category} · {c.block} · F{c.floor}
+                    </p>
                   </div>
-                  <div className="flex shrink-0 flex-col items-end gap-1.5">
+                  <div className="flex shrink-0 flex-col items-end gap-1">
                     <PriorityBadge priority={c.priority} />
-                    {isOverdue(c) && <span className="text-xs font-semibold text-rose-700">Overdue</span>}
+                    {isOverdue(c, nowMs) && (
+                      <span className="font-mono text-[10px] font-medium text-[#8F3A3A]">
+                        Overdue
+                      </span>
+                    )}
                   </div>
                 </Link>
               ))}
@@ -178,19 +196,21 @@ export function WardenDashboard() {
           )}
         </section>
 
-        <section className="rounded-2xl border border-[#DCE4F0] bg-white">
-          <div className="border-b border-[#E8EEF8] px-4 py-4">
-            <h2 className="font-semibold text-[#142B50]">Recent Activity</h2>
+        <section className="overflow-hidden rounded-lg border border-[#E2E0DA] bg-white">
+          <div className="border-b border-[#E2E0DA] px-4 py-3">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5C5C62]">
+              Recent activity
+            </h2>
           </div>
           {activity.length === 0 ? (
-            <div className="p-4 text-sm text-[#5B6B82]">No complaint activity yet.</div>
+            <p className="px-4 py-5 text-xs text-[#5C5C62]">No activity yet.</p>
           ) : (
-            <div className="max-h-[340px] divide-y divide-[#E8EEF8] overflow-y-auto">
+            <div className="max-h-[320px] divide-y divide-[#E2E0DA] overflow-y-auto">
               {activity.map((item) => (
-                <div key={item.id} className="px-4 py-3">
-                  <p className="text-sm text-[#142B50]">{item.message}</p>
-                  <p className="mt-1 text-xs text-[#5B6B82]">
-                    {item.actor_name} • {formatDate(item.created_at)}
+                <div key={item.id} className="px-4 py-2.5">
+                  <p className="text-xs leading-5 text-[#161618]">{item.message}</p>
+                  <p className="mt-0.5 font-mono text-[10px] text-[#85848A]">
+                    {item.actor_name} · {formatDate(item.created_at)}
                   </p>
                 </div>
               ))}
@@ -199,28 +219,34 @@ export function WardenDashboard() {
         </section>
       </div>
 
-      <section className="rounded-2xl border border-[#DCE4F0] bg-white">
-        <div className="border-b border-[#E8EEF8] px-4 py-4">
-          <h2 className="font-semibold text-[#142B50]">Recent Complaints</h2>
+      <section className="overflow-hidden rounded-lg border border-[#E2E0DA] bg-white">
+        <div className="border-b border-[#E2E0DA] px-4 py-3">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-[#5C5C62]">
+            Recent tickets
+          </h2>
         </div>
         {recent.length === 0 ? (
           <div className="p-4">
-            <EmptyState title="No complaints" description="Complaints submitted by hostellers will appear here." />
+            <EmptyState title="No complaints" description="Submitted tickets will appear here." />
           </div>
         ) : (
-          <div className="divide-y divide-[#E8EEF8]">
+          <div className="divide-y divide-[#E2E0DA]">
             {recent.map((c) => (
               <Link
                 key={c.id}
                 href={`/warden/complaints/${c.id}`}
-                className="grid gap-2 px-4 py-3 hover:bg-[#F8FAFD] sm:grid-cols-[1fr_auto_auto]"
+                className="flex flex-col gap-2 px-4 py-3 transition-colors hover:bg-[#F6F5F1] sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-[#142B50]">{c.title}</p>
-                  <p className="mt-1 text-xs text-[#5B6B82]">{c.ticket_code} • {formatDate(c.created_at)}</p>
+                  <p className="truncate text-sm font-medium text-[#161618]">{c.title}</p>
+                  <p className="mt-0.5 font-mono text-[11px] text-[#85848A]">
+                    {c.ticket_code} · {formatDate(c.created_at)}
+                  </p>
                 </div>
-                <StatusBadge status={c.status} />
-                <PriorityBadge priority={c.priority} />
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <StatusBadge status={c.status} />
+                  <PriorityBadge priority={c.priority} />
+                </div>
               </Link>
             ))}
           </div>

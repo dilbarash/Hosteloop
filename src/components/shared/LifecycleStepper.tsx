@@ -9,11 +9,9 @@ interface LifecycleStepperProps {
 export function LifecycleStepper({ status }: LifecycleStepperProps) {
   if (status === "REJECTED") {
     return (
-      <div className="flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-        <XCircle className="h-4 w-4 shrink-0 text-rose-600" />
-        <span className="font-medium">
-          This complaint was rejected and removed from the active maintenance lifecycle.
-        </span>
+      <div className="flex items-center gap-2 rounded-md border border-[#E3CCCC] border-l-2 border-l-[#8F3A3A] bg-[#F7EDED] px-3.5 py-2.5 text-xs font-medium text-[#722C2C]">
+        <XCircle className="h-4 w-4 shrink-0" />
+        <span>Ticket rejected and closed out of the active queue.</span>
       </div>
     );
   }
@@ -26,14 +24,14 @@ export function LifecycleStepper({ status }: LifecycleStepperProps) {
   return (
     <div className="w-full space-y-2.5">
       {status === "REOPENED" && (
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-medium text-orange-800">
-          <RotateCcw className="h-3.5 w-3.5" />
-          Reopened by reporting hosteller — pending re-resolution
+        <div className="inline-flex items-center gap-1.5 rounded-md border border-[#E5CEC3] bg-[#F8EFEA] px-2.5 py-1 text-[11px] font-medium text-[#833E1E]">
+          <RotateCcw className="h-3 w-3 shrink-0" />
+          Reopened — awaiting follow-up repair
         </div>
       )}
 
-      <div className="overflow-x-auto pb-1">
-        <ol className="flex min-w-[560px] items-center">
+      <div className="overflow-x-auto pb-0.5">
+        <ol className="flex min-w-[520px] items-start">
           {LIFECYCLE_STEPS.map((step, index) => {
             const isCompleted = index < effectiveIndex || status === "CLOSED";
             const isCurrent = index === effectiveIndex && status !== "CLOSED";
@@ -42,20 +40,20 @@ export function LifecycleStepper({ status }: LifecycleStepperProps) {
             return (
               <li
                 key={step}
-                className={`flex items-center ${isLast ? "" : "flex-1"}`}
+                className={`flex items-start ${isLast ? "" : "flex-1"}`}
               >
-                <div className="flex flex-col items-center gap-1.5 text-center">
+                <div className="flex flex-col items-center gap-1.5">
                   <div
-                    className={`flex h-7 w-7 items-center justify-center rounded-full border-2 text-xs font-semibold transition-colors ${
+                    className={`flex h-6 w-6 items-center justify-center rounded-md border text-[11px] font-mono font-medium transition-colors ${
                       isCompleted
-                        ? "border-[#142B50] bg-[#142B50] text-white"
+                        ? "border-[#1C4946] bg-[#1C4946] text-white"
                         : isCurrent
-                          ? "border-[#1D4E89] bg-[#E8EEF8] text-[#142B50]"
-                          : "border-[#D0DBE9] bg-white text-[#7C8CA3]"
+                          ? "border-[#1C4946] bg-[#EBF1F0] text-[#1C4946]"
+                          : "border-[#DAD8D0] bg-[#F6F5F1] text-[#85848A]"
                     }`}
                   >
                     {isCompleted ? (
-                      <Check className="h-3.5 w-3.5 stroke-[2.5]" />
+                      <Check className="h-3.5 w-3.5 stroke-[2.25]" />
                     ) : (
                       index + 1
                     )}
@@ -63,10 +61,10 @@ export function LifecycleStepper({ status }: LifecycleStepperProps) {
                   <span
                     className={`text-[11px] leading-tight whitespace-nowrap ${
                       isCurrent
-                        ? "font-semibold text-[#142B50]"
+                        ? "font-semibold text-[#161618]"
                         : isCompleted
-                          ? "font-medium text-[#1D4E89]"
-                          : "text-[#6D7E96]"
+                          ? "font-medium text-[#1C4946]"
+                          : "text-[#85848A]"
                     }`}
                   >
                     {STATUS_LABELS[step]}
@@ -75,8 +73,8 @@ export function LifecycleStepper({ status }: LifecycleStepperProps) {
 
                 {!isLast && (
                   <div
-                    className={`mx-2 mb-5 h-0.5 flex-1 rounded-full ${
-                      index < effectiveIndex ? "bg-[#142B50]" : "bg-[#D5DFEC]"
+                    className={`mx-2 mt-3 h-px flex-1 ${
+                      index < effectiveIndex ? "bg-[#1C4946]" : "bg-[#E2E0DA]"
                     }`}
                     aria-hidden="true"
                   />

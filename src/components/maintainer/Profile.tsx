@@ -26,11 +26,11 @@ function Switch({ label, hint, on, onChange }: {
   return (
     <li className="flex items-center justify-between gap-4 py-2">
       <span>
-        <span id={id} className="block text-sm font-medium text-[#142B50]">
+        <span id={id} className="block text-sm font-medium text-[#161618]">
           {label}
         </span>
         {hint ? (
-          <span id={`${id}-hint`} className="block text-sm text-[#5B6B82]">
+          <span id={`${id}-hint`} className="block text-sm text-[#5C5C62]">
             {hint}
           </span>
         ) : null}
@@ -42,9 +42,9 @@ function Switch({ label, hint, on, onChange }: {
         aria-labelledby={id}
         aria-describedby={hint ? `${id}-hint` : undefined}
         onClick={() => onChange(!on)}
-        className="group flex h-11 w-14 shrink-0 items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-[#1D4E89]"
+        className="group flex h-11 w-14 shrink-0 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-[#1C4946]"
       >
-        <span className="flex h-7 w-12 items-center rounded-full bg-[#7388A6] p-1 transition-colors group-aria-checked:bg-[#142B50] motion-reduce:transition-none">
+        <span className="flex h-7 w-12 items-center rounded-full bg-[#B5B2A8] p-1 transition-colors group-aria-checked:bg-[#161618] motion-reduce:transition-none">
           <span className="h-5 w-5 rounded-full bg-white transition-transform group-aria-checked:translate-x-5 motion-reduce:transition-none" />
         </span>
       </button>
@@ -93,10 +93,10 @@ export function Profile({ user }: { user: PublicUser }) {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <section className="flex items-center gap-4 rounded-3xl bg-[#142B50] p-5 text-white sm:p-7">
+      <section className="flex items-center gap-4 rounded-lg bg-[#142322] p-5 text-white sm:p-7">
         <span
           aria-hidden="true"
-          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white text-xl font-bold text-[#142B50]"
+          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-white text-xl font-bold text-[#161618]"
         >
           {user.full_name
             .split(" ")
@@ -106,18 +106,18 @@ export function Profile({ user }: { user: PublicUser }) {
         </span>
         <div className="min-w-0">
           <h2 className="text-2xl font-bold break-words">{user.full_name}</h2>
-          <p className="text-blue-100">{teamName(user)}</p>
+          <p className="text-[#B7C2C0]">{teamName(user)}</p>
         </div>
       </section>
 
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
         <section className={cardClass}>
           <h3 className={headingClass}>Your details</h3>
-          <dl className="mt-2 divide-y divide-[#E8EEF8] text-sm">
+          <dl className="mt-2 divide-y divide-[#F0EFEA] text-sm">
             {facts.map(([term, value]) => (
               <div key={term} className="flex justify-between gap-4 py-3">
-                <dt className="text-[#5B6B82]">{term}</dt>
-                <dd className="min-w-0 text-right font-medium break-words text-[#142B50]">{value}</dd>
+                <dt className="text-[#5C5C62]">{term}</dt>
+                <dd className="min-w-0 text-right font-medium break-words text-[#161618]">{value}</dd>
               </div>
             ))}
           </dl>
@@ -125,10 +125,10 @@ export function Profile({ user }: { user: PublicUser }) {
 
         <section className={`${cardClass} lg:row-span-2`}>
           <h3 className={headingClass}>Notification preferences</h3>
-          <p className="mt-1 text-sm text-[#5B6B82]">
+          <p className="mt-1 text-sm text-[#5C5C62]">
             Choose what the bell shows while HostelLoop is open. Saved on this device only.
           </p>
-          <ul className="mt-3 divide-y divide-[#E8EEF8]">
+          <ul className="mt-3 divide-y divide-[#F0EFEA]">
             {ALERT_CHOICES.map(({ key, label }) => (
               <Switch
                 key={key}
@@ -142,7 +142,7 @@ export function Profile({ user }: { user: PublicUser }) {
 
         <section className={cardClass}>
           <h3 className={headingClass}>Display</h3>
-          <p className="mt-1 text-sm text-[#5B6B82]">Saved on this device only.</p>
+          <p className="mt-1 text-sm text-[#5C5C62]">Saved on this device only.</p>
           <label className={`${labelClass} mt-3`}>
             Sort my tasks by
             <select
@@ -157,7 +157,7 @@ export function Profile({ user }: { user: PublicUser }) {
               ))}
             </select>
           </label>
-          <ul className="mt-3 divide-y divide-[#E8EEF8]">
+          <ul className="mt-3 divide-y divide-[#F0EFEA]">
             <Switch
               label="Show the dashboard by location"
               on={preferences.locationFirst}
