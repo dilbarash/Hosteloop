@@ -152,7 +152,7 @@ All generated code, RBAC rules, privacy checks, and documentation were reviewed 
 
 ## Team Roles
 
-- **Member 1 (`[Name / GitHub]`):** Database schema & migrations, auth/RBAC helpers & hybrid auth, REST APIs & security hardening, shared UI components, public `/track/[ticketCode]` tracker, final integration audit, and documentation.
-- **Member 2 (`[Name / GitHub]`):** Hosteller Portal (`src/app/hosteller/`, `src/components/hosteller/`).
-- **Member 3 (`[Name / GitHub]`):** Warden Console (`src/app/warden/`, `src/components/warden/`).
-- **Member 4 (`[Name / GitHub]`):** Maintainer Workspace (`src/app/maintainer/`, `src/components/maintainer/`).
+- **Mohammed Dil Barash ([@dilbarash](https://github.com/dilbarash)):** Database schema & migrations, auth/RBAC helpers & hybrid auth, REST APIs & security hardening, shared UI components, public `/track/[ticketCode]` tracker, final integration audit, and documentation.
+- **Prasanna RDL ([@prasanna-0806](https://github.com/prasanna-0806)):** Hosteller Portal (`src/app/hosteller/`, `src/components/hosteller/`).
+- **Baswa Vinaya Sangeeta Lahari ([@bvslahari007](https://github.com/bvslahari007)):** Warden Console (`src/app/warden/`, `src/components/warden/`).
+- **Mahaboob Ali Mohamed ([@MohamedAli077](https://github.com/MohamedAli077)):** Maintainer Workspace (`src/app/maintainer/`, `src/components/maintainer/`).
