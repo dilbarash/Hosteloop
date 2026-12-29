@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AlertTriangle, Clock3, Inbox, RefreshCw } from "lucide-react";
-import { ACTIVE_COMPLAINT_STATUSES, STATUS_LABELS } from "@/lib/constants";
+import { ACTIVE_COMPLAINT_STATUSES } from "@/lib/constants";
 import type {
   ActivityView,
   ComplaintDetailView,

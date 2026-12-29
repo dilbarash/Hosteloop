@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Search } from "lucide-react";
-import { ALL_STATUSES, COMPLAINT_CATEGORIES, PRIORITIES, STATUS_LABELS } from "@/lib/constants";
+import { COMPLAINT_CATEGORIES, PRIORITIES } from "@/lib/constants";
 import type { ComplaintPriority, ComplaintStatus, ComplaintView } from "@/types/hostelloop";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { PriorityBadge } from "@/components/shared/PriorityBadge";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 
-type Tab = "ALL" | "PENDING" | "IN_PROGRESS" | "AWAITING_VERIFICATION" | "OVERDUE" | "CLOSED" | "REOPENED";
+type Tab = "ALL" | "PENDING" | "IN_PROGRESS" | "AWAITING_VERIFICATION" | "OVERDUE" | "CLOSED" | "REOPENED" | "REJECTED";
 
 const tabs: Array<{ key: Tab; label: string }> = [
   { key: "ALL", label: "All" },
@@ -19,6 +19,7 @@ const tabs: Array<{ key: Tab; label: string }> = [
   { key: "OVERDUE", label: "Overdue" },
   { key: "CLOSED", label: "Closed" },
   { key: "REOPENED", label: "Reopened" },
+  { key: "REJECTED", label: "Rejected" },
 ];
 
 const activeStatuses: ComplaintStatus[] = [
@@ -47,6 +48,7 @@ export function ComplaintsManager() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
     let cancelled = false;
@@ -61,7 +63,10 @@ export function ComplaintsManager() {
         const response = await fetch(`/api/complaints?${params.toString()}`);
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || "Failed to load complaints.");
-        if (!cancelled) setComplaints(payload.complaints ?? []);
+        if (!cancelled) {
+          setComplaints(payload.complaints ?? []);
+          setNowMs(Date.now());
+        }
       } catch (err) {
         if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load complaints.");
       } finally {
@@ -81,13 +86,14 @@ export function ComplaintsManager() {
       if (tab === "IN_PROGRESS") return c.status === "IN_PROGRESS";
       if (tab === "AWAITING_VERIFICATION") return c.status === "AWAITING_VERIFICATION";
       if (tab === "OVERDUE") {
-        return activeStatuses.includes(c.status) && c.due_at && new Date(c.due_at).getTime() < Date.now();
+        return activeStatuses.includes(c.status) && c.due_at && new Date(c.due_at).getTime() < nowMs;
       }
       if (tab === "CLOSED") return c.status === "CLOSED";
       if (tab === "REOPENED") return c.status === "REOPENED";
+      if (tab === "REJECTED") return c.status === "REJECTED";
       return true;
     });
-  }, [complaints, tab]);
+  }, [complaints, tab, nowMs]);
 
   return (
     <div className="space-y-5">

@@ -34,6 +34,7 @@ export function AssignmentsList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [nowMs, setNowMs] = useState(() => Date.now());
 
   useEffect(() => {
     let cancelled = false;
@@ -44,7 +45,10 @@ export function AssignmentsList() {
         const response = await fetch("/api/complaints");
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || "Failed to load assignments.");
-        if (!cancelled) setComplaints(payload.complaints ?? []);
+        if (!cancelled) {
+          setComplaints(payload.complaints ?? []);
+          setNowMs(Date.now());
+        }
       } catch (err) {
         if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load assignments.");
       } finally {
@@ -111,7 +115,7 @@ export function AssignmentsList() {
                 </thead>
                 <tbody className="divide-y divide-[#E8EEF8]">
                   {assigned.map((c) => {
-                    const overdue = Boolean(c.due_at) && new Date(c.due_at as string).getTime() < Date.now();
+                    const overdue = Boolean(c.due_at) && new Date(c.due_at as string).getTime() < nowMs;
                     return (
                       <tr key={c.id} className="text-sm">
                         <td className="px-4 py-3">
@@ -137,7 +141,7 @@ export function AssignmentsList() {
 
           <div className="space-y-3 md:hidden">
             {assigned.map((c) => {
-              const overdue = Boolean(c.due_at) && new Date(c.due_at as string).getTime() < Date.now();
+              const overdue = Boolean(c.due_at) && new Date(c.due_at as string).getTime() < nowMs;
               return (
                 <div key={c.id} className="rounded-xl border border-[#DCE4F0] bg-white p-4">
                   <div className="flex items-start justify-between gap-2">

@@ -25,7 +25,6 @@ export function AnnouncementsManager() {
   const [category, setCategory] = useState("General");
   const [pinned, setPinned] = useState(false);
   const [expiresAt, setExpiresAt] = useState("");
-  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -47,7 +46,7 @@ export function AnnouncementsManager() {
     return () => {
       cancelled = true;
     };
-  }, [reloadKey]);
+  }, []);
 
   async function createAnnouncement(event: React.FormEvent) {
     event.preventDefault();
