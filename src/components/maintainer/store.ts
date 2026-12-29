@@ -11,11 +11,12 @@ import {
   alertsFromTasks,
   editAlerts,
   forgetAlerts,
+  forgetOtherAlerts,
   readAlerts,
   rememberTask,
   type Alert,
 } from "./alerts";
-import { errorText, getComplaint, listNotices, lostAccess } from "./api";
+import { errorText, getComplaint, listNotices, lostAccess, SIGNED_OUT_EVENT } from "./api";
 import { clearDrafts } from "./drafts";
 import { DAY_MS, factsOf, isFinished, listTasks, type FactsById } from "./tasks";
 import { REFRESH_MS } from "./ui";
@@ -33,6 +34,8 @@ export interface PortalState {
   /** True while completion dates are still being looked up. */
   checking: boolean;
   details: Readonly<Record<string, ComplaintDetailView>>;
+  /** Tasks that were open here and have since been given to someone else. */
+  removed: readonly string[];
   notices: AnnouncementView[] | null;
   noticesFailed: boolean;
   alerts: Alert[];
@@ -48,6 +51,7 @@ const EMPTY: PortalState = {
   facts: {},
   checking: false,
   details: {},
+  removed: [],
   notices: null,
   noticesFailed: false,
   alerts: [],
@@ -72,6 +76,10 @@ class PortalStore {
   private detailRun = 0;
   private detailSeen = new Map<string, number>();
   private sent = new Map<string, ActivityView[]>();
+  private acceptedAt = new Map<string, number>();
+  /** Goes up when the session ends, so answers requested before then are ignored. */
+  private session = 0;
+  signedOut = false;
 
   constructor(readonly userId: string) {}
 
@@ -106,12 +114,14 @@ class PortalStore {
     document.addEventListener("visibilitychange", refresh);
     window.addEventListener("online", refresh);
     window.addEventListener("storage", sync);
+    window.addEventListener(SIGNED_OUT_EVENT, this.endSession);
     this.stopWatching = () => {
       clearInterval(poll);
       clearInterval(clock);
       document.removeEventListener("visibilitychange", refresh);
       window.removeEventListener("online", refresh);
       window.removeEventListener("storage", sync);
+      window.removeEventListener(SIGNED_OUT_EVENT, this.endSession);
     };
     this.state = { ...this.state, now: Date.now(), alerts: readAlerts(this.userId) };
     // Runs after React finishes subscribing.
@@ -128,18 +138,55 @@ class PortalStore {
     this.state = { ...this.state, refreshing: false, checking: false };
   }
 
+  /** Drops everything loaded once the session has ended. Typed text stays in the form. */
+  private endSession = () => {
+    this.session++;
+    this.signedOut = true;
+    this.lookups?.abort();
+    this.lookups = null;
+    this.sent.clear();
+    this.set({
+      tasks: null,
+      details: {},
+      facts: {},
+      removed: [],
+      notices: null,
+      syncedAt: null,
+      checking: false,
+      error: "You've been signed out. Sign in again to continue.",
+    });
+  };
+
+  /** Drops what was kept about tasks that are no longer in this maintainer's list. */
+  private prune(tasks: ComplaintView[], askedAt: number) {
+    const mine = new Set(tasks.map((t) => t.id));
+    const keep = (id: string) => mine.has(id) || (this.acceptedAt.get(id) ?? 0) >= askedAt;
+    const gone = Object.keys(this.state.details).filter((id) => !keep(id));
+    for (const id of [...this.sent.keys()]) if (!keep(id)) this.sent.delete(id);
+    const only = <T,>(all: Readonly<Record<string, T>>) =>
+      Object.fromEntries(Object.entries(all).filter(([id]) => keep(id)));
+    return {
+      details: only(this.state.details),
+      facts: only(this.state.facts),
+      removed: [...this.state.removed.filter((id) => !mine.has(id)), ...gone],
+    };
+  }
+
   /** Skips if a request is already running, unless `force` replaces it. */
   async refresh(force = false) {
     if (this.listRequest && !force) return;
     this.listRequest?.abort();
     const request = new AbortController();
+    const session = this.session;
+    const askedAt = Date.now();
     this.listRequest = request;
     this.set({ refreshing: true });
     void this.refreshNotices(request.signal, force);
 
     try {
       const incoming = await listTasks(this.userId, request.signal);
-      if (request.signal.aborted) return;
+      if (request.signal.aborted || session !== this.session) return;
+      this.signedOut = false;
       const known = new Map(this.state.tasks?.map((t) => [t.id, t]));
       const tasks = incoming.map((t) => {
         const mine = known.get(t.id);
@@ -148,6 +195,7 @@ class PortalStore {
       const now = Date.now();
       const wasFailing = this.state.error !== null && this.state.syncedAt !== null;
       this.set({
+        ...this.prune(tasks, askedAt),
         tasks,
         now,
         syncedAt: now,
@@ -177,7 +225,7 @@ class PortalStore {
     if (!force && Date.now() - this.noticesAt < NOTICE_REFRESH_MS) return;
     try {
       const notices = await listNotices(signal);
-      if (signal.aborted) return;
+      if (signal.aborted || this.signedOut) return;
       this.noticesAt = Date.now();
       this.set({
         notices,
@@ -229,9 +277,10 @@ class PortalStore {
   /** Loads one task. Older answers never replace newer ones. */
   async loadDetail(id: string, signal?: AbortSignal): Promise<ComplaintDetailView | null> {
     const run = ++this.detailRun;
+    const session = this.session;
     try {
       const detail = await getComplaint(id, this.userId, signal);
-      if (signal?.aborted) return null;
+      if (signal?.aborted || session !== this.session) return null;
       if (run >= (this.detailSeen.get(id) ?? 0)) {
         this.detailSeen.set(id, run);
         this.accept(detail);
@@ -257,7 +306,9 @@ class PortalStore {
         (a, b) => Date.parse(a.created_at) - Date.parse(b.created_at)
       ),
     };
-    rememberTask(this.userId, detail, Date.now());
+    this.acceptedAt.set(detail.id, Date.now());
+    // Only the maintainer's own change is kept out of the alerts.
+    if (saved) rememberTask(this.userId, detail, Date.now());
     this.set({
       now: Date.now(),
       details: { ...this.state.details, [detail.id]: merged },
@@ -295,9 +346,27 @@ function storeFor(userId: string): PortalStore {
   if (current?.userId !== userId) {
     current?.stop();
     clearDrafts(userId);
+    forgetOtherAlerts(userId);
     current = new PortalStore(userId);
   }
   return current;
+}
+
+/**
+ * The shared sidebar signs out without telling this portal. Landing on the login
+ * page is the sign that it happened. If the session ran out instead, unsent text
+ * is kept for the same maintainer.
+ */
+export function cleanUpAfterSignOut(userId: string) {
+  if (window.location.pathname !== "/login" || !current) return;
+  if (current.signedOut) {
+    current.stop();
+    current = null;
+  } else {
+    clearPortal(userId);
+  }
+  // Clears task data from memory, and the login page's leftover "signing in" state.
+  window.location.reload();
 }
 
 /** Wipes everything this device kept for the signed-in maintainer. */
@@ -317,7 +386,7 @@ export function usePortal(userId: string) {
 
 /** One task's full record. `poll` keeps it up to date while it's on screen. */
 export function useTaskDetail(userId: string, id: string, poll = true) {
-  const { store, details, now } = usePortal(userId);
+  const { store, details, removed, now } = usePortal(userId);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(
@@ -333,5 +402,13 @@ export function useTaskDetail(userId: string, id: string, poll = true) {
   );
   usePolling(load, true, poll ? REFRESH_MS : null);
 
-  return { store, task: details[id] ?? null, now, error, reload: load };
+  const task = details[id] ?? null;
+  const reassigned = !task && removed.includes(id);
+  return {
+    store,
+    task,
+    now,
+    error: reassigned ? "This task has been reassigned, so it's no longer yours to update." : error,
+    reload: load,
+  };
 }

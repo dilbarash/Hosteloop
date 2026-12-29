@@ -12,6 +12,16 @@ export interface Draft {
 }
 
 const PREFIX = "hostelloop-maintainer-draft:";
+
+export function canKeepDrafts(): boolean {
+  try {
+    sessionStorage.setItem(`${PREFIX}test`, "1");
+    sessionStorage.removeItem(`${PREFIX}test`);
+    return true;
+  } catch {
+    return false;
+  }
+}
 const MAX_AGE_MS = 24 * 3_600_000;
 const keyFor = (userId: string, taskId: string) => `${PREFIX}${userId}:${taskId}`;
 

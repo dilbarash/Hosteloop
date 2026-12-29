@@ -17,6 +17,7 @@ import {
   completion,
   currentFacts,
   finishedWithin,
+  uncheckedWithin,
   formatGap,
   isFinished,
   matchesSearch,
@@ -62,10 +63,11 @@ function Insights({ tasks, facts, now }: { tasks: ComplaintView[]; facts: FactsB
     return gap > 0 ? [gap] : [];
   });
   const typical = median(times);
+  const unchecked = uncheckedWithin(finished, facts, 7, now);
   const stats = [
     {
       value: finished.filter((t) => finishedWithin(t, facts, 7, now)).length,
-      label: "Sent to students in the last 7 days",
+      label: `Sent to students in the last 7 days${unchecked > 0 ? `, ${unchecked} still being checked` : ""}`,
     },
     {
       value: finished.filter((t) => t.status === "AWAITING_VERIFICATION").length,
@@ -248,7 +250,11 @@ export function TaskHistory({ userId }: { userId: string }) {
 
       <p aria-live="polite" className="mt-5 text-sm text-[#43536B]">
         {rows.length} completed {rows.length === 1 ? "task" : "tasks"}.
-        {checking ? " Checking repair dates…" : ""}
+        {period.days !== null && uncheckedWithin(finished, facts, period.days, now) > 0
+          ? ` ${uncheckedWithin(finished, facts, period.days, now)} more may belong here once their repair dates load.`
+          : checking
+            ? " Checking repair dates…"
+            : ""}
       </p>
       <div className="mt-2">
         {rows.length === 0 ? (

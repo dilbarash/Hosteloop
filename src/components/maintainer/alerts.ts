@@ -28,7 +28,8 @@ interface Memory {
 }
 
 const MAX_ALERTS = 30;
-export const alertKey = (userId: string) => `hostelloop-maintainer-alerts:${userId}`;
+const PREFIX = "hostelloop-maintainer-alerts:";
+export const alertKey = (userId: string) => `${PREFIX}${userId}`;
 
 function read(userId: string): Memory {
   try {
@@ -115,7 +116,7 @@ export function alertsFromTasks(userId: string, tasks: ComplaintView[], now: num
   return write(userId, memory);
 }
 
-/** Records a task the maintainer just changed or opened, so it doesn't alert them. */
+/** Records a task the maintainer just changed, so it doesn't alert them. */
 export function rememberTask(userId: string, t: ComplaintView, now: number) {
   const memory = read(userId);
   if (!memory.tasks) return;
@@ -151,6 +152,17 @@ export function editAlerts(userId: string, change: (alerts: Alert[]) => Alert[])
   const memory = read(userId);
   memory.alerts = change(memory.alerts);
   return write(userId, memory);
+}
+
+/** Another maintainer used this device before, so remove what was kept for them. */
+export function forgetOtherAlerts(userId: string) {
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(PREFIX) && key !== alertKey(userId)) localStorage.removeItem(key);
+    }
+  } catch {
+    // Nothing to clear when storage is blocked.
+  }
 }
 
 export function forgetAlerts(userId: string) {

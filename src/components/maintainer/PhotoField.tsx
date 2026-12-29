@@ -38,7 +38,7 @@ export function PhotoPreview({ file, className }: { file: File; className: strin
     <div
       ref={show}
       role="img"
-      aria-label="Your completion photo"
+      aria-label="Your work photo"
       className={`hl-pop bg-cover bg-center ${className}`}
     />
   );
@@ -92,7 +92,7 @@ export function PhotoField({
 
   return (
     <div>
-      <span className={labelClass}>Completion photo (optional)</span>
+      <span className={labelClass}>Work photo (optional)</span>
       <div className="mt-1.5 rounded-xl border-2 border-dashed border-[#7388A6] bg-[#F7F9FC]">
         {photo.status === "preparing" ? (
           <p role="status" className="flex items-center justify-center gap-2 px-4 py-9 text-sm text-[#43536B]">
