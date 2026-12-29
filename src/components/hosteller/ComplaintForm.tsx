@@ -212,7 +212,7 @@ export function ComplaintForm({
     if (request !== photoRequest.current || !mounted.current) return;
     setShrinking(false);
     if (!ready) {
-      setPhotoError("That photo is too large to send. Choose a smaller one.");
+      setPhotoError("That photo couldn't be prepared. Choose a different one.");
       return;
     }
     setPhoto(ready);
@@ -665,7 +665,7 @@ export function ComplaintForm({
                       <Camera className="h-7 w-7 text-[#1D4E89]" aria-hidden="true" />
                       <span className="font-semibold text-[#142B50]">Take or choose a photo</span>
                       <span className="text-[#5B6B82]">
-                        You can also drop one here. Large photos are made smaller for you.
+                        You can also drop one here. Its hidden location data is removed.
                       </span>
                       <input
                         id="photo"

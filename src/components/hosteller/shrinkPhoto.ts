@@ -2,9 +2,11 @@ import { MAX_UPLOAD_SIZE_BYTES } from "@/lib/constants";
 
 const MAX_SIDE = 2000;
 
-/** Re-encodes a photo that is over the upload limit. Returns null if it can't. */
+/**
+ * Redraws a photo so it fits the upload limit and loses hidden data such as the
+ * GPS position phones add. Returns null if the photo can't be read.
+ */
 export async function shrinkPhoto(file: File): Promise<File | null> {
-  if (file.size <= MAX_UPLOAD_SIZE_BYTES) return file;
   try {
     const bitmap = await createImageBitmap(file);
     const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
