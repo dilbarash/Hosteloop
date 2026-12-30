@@ -1,4 +1,4 @@
-# HostelLoop — Antigravity Build Rules
+# HosteLoop — Antigravity Build Rules
 
 ## Core Rules
 - Stack: Next.js 16 (App Router, TypeScript), Tailwind CSS, Supabase (PostgreSQL + Storage), lucide-react.
@@ -26,7 +26,7 @@
 7. Duplicate prevention: `GET /api/complaints?checkDuplicate=true&category=...&block=...&floor=...` returns matching open complaints; `POST /api/complaints/[id]/support` records `"I have this issue too"` in `complaint_supporters` and increments `affected_count`.
 8. Spam guard: limit each `HOSTELLER` to at most 5 active open complaints (`SUBMITTED`, `ACKNOWLEDGED`, `ASSIGNED`, `IN_PROGRESS`, `AWAITING_VERIFICATION`, `REOPENED`).
 9. Every status change, assignment, escalation, rejection, or override must append a row to `complaint_activity`.
-10. Scope note: sensitive safety/security emergencies do not appear in public feeds; add a clear UI notice that HostelLoop does not replace official emergency channels.
+10. Scope note: sensitive safety/security emergencies do not appear in public feeds; add a clear UI notice that HosteLoop does not replace official emergency channels.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

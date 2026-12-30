@@ -10,6 +10,7 @@ import {
   HOSTEL_BLOCKS,
   ROLE_LABELS,
 } from "@/lib/constants";
+import { BrandLogo } from "@/components/shared/BrandLogo";
 
 type AuthTab = "SIGN_IN" | "SIGN_UP";
 
@@ -179,12 +180,7 @@ export function LoginForm({ showDemoAccounts = true }: LoginFormProps) {
       <aside className="flex flex-col justify-between border-b border-[#253634] bg-[#142322] px-5 py-6 text-[#F6F5F1] sm:px-8 lg:w-[42%] lg:max-w-[500px] lg:border-r lg:border-b-0 lg:px-12 lg:py-12">
         <div>
           <div className="flex items-center gap-2.5">
-            <span
-              className="flex h-7 w-7 items-center justify-center rounded-md border border-white/20 bg-[#1C4946] font-mono text-[11px] font-semibold tracking-tight text-white"
-              aria-hidden="true"
-            >
-              HL
-            </span>
+            <BrandLogo className="h-7 w-auto sm:h-8" />
             <span className="text-sm font-semibold tracking-tight text-white">
               {APP_NAME}
             </span>

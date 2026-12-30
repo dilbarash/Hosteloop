@@ -59,7 +59,7 @@ function Building({ group, now }: { group: BlockGroup; now: number }) {
 
 /**
  * Groups repairs by block and floor to cut repeat trips. It's a grouping, not a
- * route: HostelLoop has no distances or floor plans.
+ * route: HosteLoop has no distances or floor plans.
  */
 export function LocationPlanner({
   tasks,

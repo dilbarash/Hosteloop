@@ -126,7 +126,7 @@ export function Profile({ user }: { user: PublicUser }) {
         <section className={`${cardClass} lg:row-span-2`}>
           <h3 className={headingClass}>Notification preferences</h3>
           <p className="mt-1 text-sm text-[#5C5C62]">
-            Choose what the bell shows while HostelLoop is open. Saved on this device only.
+            Choose what the bell shows while HosteLoop is open. Saved on this device only.
           </p>
           <ul className="mt-3 divide-y divide-[#F0EFEA]">
             {ALERT_CHOICES.map(({ key, label }) => (

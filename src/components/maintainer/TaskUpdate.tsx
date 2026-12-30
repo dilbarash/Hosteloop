@@ -703,7 +703,7 @@ export function TaskUpdate({ id, userId }: { id: string; userId: string }) {
                   className={`${fieldClass} sm:max-w-56`}
                 />
                 <p id={`${fieldId}-date-help`} className="mt-1.5 text-sm text-[#5C5C62]">
-                  Written into your note and shown on your dashboard. HostelLoop won&apos;t send a reminder.
+                  Written into your note and shown on your dashboard. HosteLoop won&apos;t send a reminder.
                 </p>
                 {fieldError("followUp")}
               </div>

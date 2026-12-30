@@ -18,6 +18,7 @@ import {
   EMERGENCY_DISCLAIMER,
   ROLE_LABELS,
 } from "@/lib/constants";
+import { BrandLogo } from "@/components/shared/BrandLogo";
 import type { PublicUser, UserRole } from "@/types/hostelloop";
 
 interface NavItem {
@@ -107,12 +108,7 @@ export function AppShell({
           className="flex items-center gap-2.5"
           onClick={() => setMobileOpen(false)}
         >
-          <span
-            className="flex h-7 w-7 items-center justify-center rounded-md bg-[#1C4946] font-mono text-[11px] font-semibold tracking-tight text-white"
-            aria-hidden="true"
-          >
-            HL
-          </span>
+          <BrandLogo className="h-7 w-auto" />
           <div className="min-w-0">
             <p className="text-sm font-semibold tracking-tight leading-none text-[#161618]">
               {APP_NAME}

@@ -5,7 +5,7 @@ import type {
   UserRole,
 } from "@/types/hostelloop";
 
-export const APP_NAME = "HostelLoop";
+export const APP_NAME = "HosteLoop";
 export const ANONYMISED_REPORTER_LABEL = "Student (Anonymised)";
 export const SESSION_COOKIE_NAME = "hostelloop_session";
 export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
@@ -100,7 +100,7 @@ export const COMPLAINT_CATEGORIES: readonly ComplaintCategory[] = [
 export const HOSTEL_BLOCKS = ["A", "B", "C", "D"] as const;
 
 export const EMERGENCY_DISCLAIMER =
-  "HostelLoop is for non-emergency hostel maintenance only and does not replace official campus emergency, fire, medical, or security channels.";
+  "HosteLoop is for non-emergency hostel maintenance only and does not replace official campus emergency, fire, medical, or security channels.";
 
 export interface DemoAccountOption {
   email: string;

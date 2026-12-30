@@ -17,9 +17,13 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "HostelLoop — Hostel Maintenance Operations",
+  title: "HosteLoop — Hostel Maintenance Operations",
   description:
     "Track hostel maintenance complaints from report to student-verified closure across Hostellers, Wardens, and Maintainers.",
+  icons: {
+    icon: "/favicon.ico",
+    apple: "/hosteloop-app-icon.png",
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

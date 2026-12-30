@@ -24,7 +24,7 @@ export default function HomePage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-[#F6F5F1] text-xs font-medium text-[#5C5C62]">
-          Loading HostelLoop…
+          Loading HosteLoop…
         </div>
       }
     >

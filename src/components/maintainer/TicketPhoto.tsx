@@ -8,7 +8,7 @@ import { secondaryButton } from "./ui";
 
 const STORAGE = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
 
-/** The API accepts any web address, so only show photos from HostelLoop's own storage. */
+/** The API accepts any web address, so only show photos from HosteLoop's own storage. */
 function isOwnPhoto(url: string): boolean {
   try {
     const { origin, protocol, pathname } = new URL(url);
@@ -37,7 +37,7 @@ export function TicketPhoto({ url, alt }: { url: string; alt: string }) {
     return (
       <div className="mt-2 flex aspect-[4/3] flex-col items-center justify-center gap-3 rounded-lg bg-[#F6F5F1] p-4 text-center text-sm text-[#5C5C62]">
         <ImageOff className="h-6 w-6" aria-hidden="true" />
-        This photo is hidden because it isn&apos;t stored in HostelLoop.
+        This photo is hidden because it isn&apos;t stored in HosteLoop.
       </div>
     );
   }

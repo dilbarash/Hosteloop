@@ -126,7 +126,7 @@ export function AlertCentre({ userId }: { userId: string }) {
             </ul>
           )}
           <p className="mt-3 text-xs text-[#5C5C62]">
-            Kept on this device. Alerts only arrive while HostelLoop is open.
+            Kept on this device. Alerts only arrive while HosteLoop is open.
           </p>
         </section>
       ) : null}

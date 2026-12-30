@@ -1,4 +1,4 @@
--- HostelLoop Database Schema & Seed Data
+-- HosteLoop Database Schema & Seed Data
 -- Run this in Supabase SQL Editor (PostgreSQL).
 -- All API access goes through Next.js server routes using SUPABASE_SERVICE_ROLE_KEY.
 

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { AlertCircle, ArrowLeft, Lock } from "lucide-react";
+import { BrandLogo } from "@/components/shared/BrandLogo";
 import { LifecycleStepper } from "@/components/shared/LifecycleStepper";
 import { PriorityBadge } from "@/components/shared/PriorityBadge";
 import { StatusBadge } from "@/components/shared/StatusBadge";
@@ -25,12 +26,7 @@ function TrackHeader() {
     <header className="border-b border-[#E2E0DA] bg-white">
       <div className="mx-auto flex max-w-2xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <Link href="/login" className="flex items-center gap-2">
-          <span
-            className="flex h-6 w-6 items-center justify-center rounded-md bg-[#1C4946] font-mono text-[10px] font-semibold text-white"
-            aria-hidden="true"
-          >
-            HL
-          </span>
+          <BrandLogo className="h-6 w-auto" />
           <span className="text-sm font-semibold tracking-tight text-[#161618]">
             {APP_NAME}
           </span>

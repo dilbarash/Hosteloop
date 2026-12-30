@@ -1,4 +1,4 @@
-# HostelLoop — Verification & Test Checklist
+# HosteLoop — Verification & Test Checklist
 
 Use this checklist before demos and deployments to verify hybrid authentication, end-to-end workflows, edge cases, mobile layouts (390px), and server-side RBAC/concurrency guarantees.
 

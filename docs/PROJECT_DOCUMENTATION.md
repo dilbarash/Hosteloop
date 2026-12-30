@@ -1,4 +1,4 @@
-# HostelLoop — Project Documentation (Round 1)
+# HosteLoop — Project Documentation (Round 1)
 
 ## 1. Chosen Workflow & Exact Users
 
@@ -19,7 +19,7 @@
 | **Google Forms / Sheets** | One-way intake only — students cannot see live status or assignments; duplicates multiply because open floor tickets are invisible; spreadsheets lack RBAC, optimistic locking, and immutable audit trails; staff accidentally mark jobs "Done" without student verification. |
 | **Emails** | Slow fragmented threads across wardens and contractors; no structured fields for priority/category/block/floor analytics; no self-service reopen flow. |
 
-**How HostelLoop fixes this:** Structured ticket lifecycle, live duplicate prevention with idempotent `+1 affected` support, student-owned verification closure, role-scoped APIs with reporter anonymisation, immutable activity logging, hybrid auth (Hosteller self-signup + admin-provisioned staff + optional demo mode), and a privacy-scrubbed public share link (`/track/[ticketCode]`) for WhatsApp partial adoption.
+**How HosteLoop fixes this:** Structured ticket lifecycle, live duplicate prevention with idempotent `+1 affected` support, student-owned verification closure, role-scoped APIs with reporter anonymisation, immutable activity logging, hybrid auth (Hosteller self-signup + admin-provisioned staff + optional demo mode), and a privacy-scrubbed public share link (`/track/[ticketCode]`) for WhatsApp partial adoption.
 
 ---
 
@@ -78,7 +78,7 @@ SUBMITTED ─► ACKNOWLEDGED ─► ASSIGNED ─► IN_PROGRESS ─► AWAITING
 - **Partial Adoption:** Unregistered peers can track status via `/track/[ticketCode]`, but submitting tickets, adding `+1 affected`, and verifying closures require signing in.
 - **Misuse & False Reopens:** The 5-active-ticket cap reduces spam and mandatory reopen reasons deter careless bouncing, though a determined user could still dispute valid work. Wardens keep audited `REJECT` and `FORCE_CLOSE` overrides to break deadlocks.
 - **Admin Override Trust:** `FORCE_CLOSE` intentionally allows a Warden to close an `AWAITING_VERIFICATION` ticket (e.g., if a student leaves for vacation), trading strict student-only closure for operational liveness — mitigated by mandatory reason text and immutable audit logging.
-- **Non-Emergency Scope:** HostelLoop does not handle fire, medical, ragging, or active security emergencies; sensitive issues are excluded from public views and every portal shows an emergency disclaimer.
+- **Non-Emergency Scope:** HosteLoop does not handle fire, medical, ragging, or active security emergencies; sensitive issues are excluded from public views and every portal shows an emergency disclaimer.
 - **Staff Provisioning & Auth Scope:** No self-signup for Wardens/Maintainers, no password reset flow, and no email verification / campus SSO yet. Seeded demo accounts remain passwordless unless `DISABLE_DEMO_LOGIN=true` is set.
 
 ---

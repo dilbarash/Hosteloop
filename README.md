@@ -1,6 +1,6 @@
-# HostelLoop — Hostel Maintenance & Accountability Portal
+# HosteLoop — Hostel Maintenance & Accountability Portal
 
-HostelLoop replaces chaotic WhatsApp complaint threads, one-way Google Forms, and fragmented email chains with a transparent, role-scoped maintenance workflow: **Submitted → Acknowledged → Assigned → In Progress → Awaiting Verification → Student-Verified Closed** (with Reopen, Reject, Duplicate Support, Immutable Audit Trail, Hybrid Auth, and Privacy-Safe Public Sharing).
+HosteLoop replaces chaotic WhatsApp complaint threads, one-way Google Forms, and fragmented email chains with a transparent, role-scoped maintenance workflow: **Submitted → Acknowledged → Assigned → In Progress → Awaiting Verification → Student-Verified Closed** (with Reopen, Reject, Duplicate Support, Immutable Audit Trail, Hybrid Auth, and Privacy-Safe Public Sharing).
 
 - **Live Deployment:** https://hosteloop.vercel.app/login
 - **Project Documentation:** [docs/PROJECT_DOCUMENTATION.md](docs/PROJECT_DOCUMENTATION.md)
@@ -104,7 +104,7 @@ All accounts below are **fictional demo accounts** seeded by `supabase/schema.sq
 
 ## Known Limitations, Privacy & Non-Emergency Scope
 
-- **Non-Emergency Scope:** HostelLoop is strictly for **non-emergency hostel maintenance** and does **not** replace official campus fire, medical, ragging, or security emergency channels. Sensitive tickets (`is_sensitive = true`) are hidden from public feeds, duplicate checks, and `/track/[ticketCode]`.
+- **Non-Emergency Scope:** HosteLoop is strictly for **non-emergency hostel maintenance** and does **not** replace official campus fire, medical, ragging, or security emergency channels. Sensitive tickets (`is_sensitive = true`) are hidden from public feeds, duplicate checks, and `/track/[ticketCode]`.
 - **Hybrid Demo Auth:** Email/password auth is implemented for student accounts via `scryptSync` + `timingSafeEqual`; seeded `@hostelloop.demo` accounts remain passwordless for judging and should be disabled via `DISABLE_DEMO_LOGIN=true` in real campus rollouts. Password reset, email verification, and campus SSO/MFA are not included yet.
 - **Partial Adoption:** Peers without accounts can view live status via `/track/[ticketCode]`, but submitting tickets, adding `+1 affected`, and verifying closures require signing in.
 - **Admin Override:** Wardens can `FORCE_CLOSE` only `AWAITING_VERIFICATION` tickets with a mandatory audit-logged reason (prevents stuck tickets if a student leaves campus).
