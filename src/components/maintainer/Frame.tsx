@@ -17,7 +17,7 @@ export function Frame({ userId, children }: { userId: string; children: React.Re
   return (
     <div
       data-calm={calm}
-      className="maintenance pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0"
+      className="maintenance"
     >
       {children}
     </div>

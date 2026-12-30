@@ -5,7 +5,7 @@ import type { PublicUser } from "@/types/hostelloop";
 import { AlertCentre } from "./AlertCentre";
 import { Frame } from "./Frame";
 import { MotionStyles } from "./MotionStyles";
-import { BottomNav, SignedOutNotice, TopNav } from "./MaintainerNav";
+import { SignedOutNotice } from "./MaintainerNav";
 import { teamName } from "./tasks";
 
 interface MaintainerPageProps {
@@ -26,11 +26,9 @@ async function Content({ title, render }: MaintainerPageProps) {
         pageSubtitle={`${user.full_name}, ${teamName(user)}`}
         headerActions={<AlertCentre userId={user.id} />}
       >
-        <TopNav />
         <SignedOutNotice />
         {await render(user)}
       </AppShell>
-      <BottomNav />
     </Frame>
   );
 }

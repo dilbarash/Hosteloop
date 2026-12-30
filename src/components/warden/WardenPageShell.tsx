@@ -1,5 +1,4 @@
 import { AppShell } from "@/components/shared/AppShell";
-import { WardenNav } from "@/components/warden/WardenNav";
 import { requirePageUser } from "@/lib/auth";
 
 interface WardenPageShellProps {
@@ -21,7 +20,6 @@ export async function WardenPageShell({
       pageTitle={pageTitle}
       pageSubtitle={pageSubtitle}
     >
-      <WardenNav />
       {children}
     </AppShell>
   );

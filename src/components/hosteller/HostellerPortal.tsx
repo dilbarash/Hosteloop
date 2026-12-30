@@ -6,26 +6,21 @@ import {
   AlertCircle,
   ArrowRight,
   Check,
-  ClipboardList,
   Copy,
   Droplets,
   ExternalLink,
   Hammer,
   HelpCircle,
-  Home,
   ImagePlus,
   Loader2,
   Lock,
   LogOut,
-  Megaphone,
   Plus,
   RefreshCw,
   RotateCcw,
   Search,
   Sparkles,
   ThumbsUp,
-  User,
-  Users,
   Wifi,
   X,
   Zap,
@@ -853,22 +848,6 @@ export function HostellerPortal({
 
   const atSpamLimit = activeCount >= MAX_ACTIVE_COMPLAINTS_PER_STUDENT;
 
-  const navTabs: Array<{
-    key: HostellerTab;
-    label: string;
-    icon: React.ComponentType<{ className?: string }>;
-  }> = [
-    { key: "DASHBOARD", label: "Overview", icon: Home },
-    { key: "MINE", label: `My tickets (${myComplaints.length})`, icon: ClipboardList },
-    { key: "CAMPUS", label: `Floor issues (${openCampusIssues.length})`, icon: Users },
-    {
-      key: "ANNOUNCEMENTS",
-      label: `Notices (${publishedAnnouncements.length})`,
-      icon: Megaphone,
-    },
-    { key: "PROFILE", label: "Profile", icon: User },
-  ];
-
   function openFilteredComplaints(pill: MyStatusPill) {
     setStatusPill(pill);
     setTab("MINE");
@@ -884,32 +863,6 @@ export function HostellerPortal({
           {toast}
         </div>
       )}
-
-      {/* Horizontal Underline Tabs */}
-      <nav
-        className="flex gap-1 overflow-x-auto border-b border-[#E2E0DA]"
-        aria-label="Hosteller sections"
-      >
-        {navTabs.map((item) => {
-          const Icon = item.icon;
-          const active = tab === item.key;
-          return (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => setTab(item.key)}
-              className={`-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-2.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                active
-                  ? "border-[#1C4946] text-[#161618]"
-                  : "border-transparent text-[#5C5C62] hover:text-[#161618]"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5 shrink-0" />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
-      </nav>
 
       {loading ? (
         <div className="rounded-lg border border-[#E2E0DA] bg-white p-8 text-center text-xs text-[#5C5C62]">
