@@ -245,7 +245,7 @@ export function TaskDetail({ id, userId }: { id: string; userId: string }) {
       </Link>
 
       {workable ? (
-        <div className="hl-thumb fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 border-t border-[#E2E0DA] bg-white p-3 md:hidden">
+        <div className="hl-thumb fixed inset-x-0 bottom-[env(safe-area-inset-bottom)] z-20 border-t border-[#E2E0DA] bg-white p-3 md:hidden">
           <Link href={action.href} className={`${primaryButton} min-h-12 w-full`}>
             <action.icon className="h-4 w-4" aria-hidden="true" />
             {action.label}

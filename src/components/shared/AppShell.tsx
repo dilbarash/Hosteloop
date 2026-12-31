@@ -2,16 +2,22 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
+  BarChart3,
   AlertCircle,
   ClipboardList,
+  History,
   LayoutDashboard,
   LogOut,
   Megaphone,
   Menu,
+  Plus,
+  UserRound,
+  Users,
   Wrench,
   X,
+  type LucideIcon,
 } from "lucide-react";
 import {
   APP_NAME,
@@ -24,33 +30,67 @@ import type { PublicUser, UserRole } from "@/types/hostelloop";
 interface NavItem {
   label: string;
   href: string;
-  iconKey: "dashboard" | "complaints" | "announcements" | "tasks";
+  icon: LucideIcon;
+  exact?: boolean;
+  query?: Record<string, string>;
+  excludeQuery?: Record<string, string>;
 }
 
 const NAV_ITEMS_BY_ROLE: Record<UserRole, NavItem[]> = {
   HOSTELLER: [
-    { label: "Student Portal", href: "/hosteller", iconKey: "dashboard" },
+    {
+      label: "Overview",
+      href: "/hosteller",
+      icon: LayoutDashboard,
+      exact: true,
+      excludeQuery: { section: "CAMPUS" },
+    },
+    {
+      label: "My Tickets",
+      href: "/hosteller/complaints",
+      icon: ClipboardList,
+    },
+    {
+      label: "Floor Issues",
+      href: "/hosteller?section=CAMPUS",
+      icon: Users,
+      exact: true,
+      query: { section: "CAMPUS" },
+    },
+    {
+      label: "Notices",
+      href: "/hosteller/announcements",
+      icon: Megaphone,
+    },
+    {
+      label: "Report an Issue",
+      href: "/hosteller/report",
+      icon: Plus,
+    },
+    {
+      label: "Profile",
+      href: "/hosteller/profile",
+      icon: UserRound,
+    },
   ],
   WARDEN: [
-    { label: "Warden Console", href: "/warden", iconKey: "dashboard" },
+    { label: "Overview", href: "/warden", icon: LayoutDashboard, exact: true },
+    {
+      label: "Complaints",
+      href: "/warden/complaints",
+      icon: ClipboardList,
+    },
+    { label: "Assignments", href: "/warden/assignments", icon: Wrench },
+    { label: "Analytics", href: "/warden/analytics", icon: BarChart3 },
+    { label: "Notices", href: "/warden/announcements", icon: Megaphone },
   ],
   MAINTAINER: [
-    { label: "Assigned Tasks", href: "/maintainer", iconKey: "tasks" },
+    { label: "Dashboard", href: "/maintainer", icon: LayoutDashboard, exact: true },
+    { label: "Tasks", href: "/maintainer/tasks", icon: ClipboardList },
+    { label: "History", href: "/maintainer/history", icon: History },
+    { label: "Profile", href: "/maintainer/profile", icon: UserRound },
   ],
 };
-
-function NavIcon({ iconKey }: { iconKey: NavItem["iconKey"] }) {
-  switch (iconKey) {
-    case "complaints":
-      return <ClipboardList className="h-4 w-4 shrink-0" strokeWidth={1.75} />;
-    case "announcements":
-      return <Megaphone className="h-4 w-4 shrink-0" strokeWidth={1.75} />;
-    case "tasks":
-      return <Wrench className="h-4 w-4 shrink-0" strokeWidth={1.75} />;
-    default:
-      return <LayoutDashboard className="h-4 w-4 shrink-0" strokeWidth={1.75} />;
-  }
-}
 
 const ROLE_BADGE_STYLES: Record<UserRole, string> = {
   HOSTELLER: "bg-[#EBF1F0] text-[#1C4946] border-[#C5D6D4]",
@@ -75,6 +115,7 @@ export function AppShell({
 }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -132,12 +173,23 @@ export function AppShell({
       {/* Navigation */}
       <nav className="flex-1 space-y-0.5 px-2.5 py-3" aria-label="Main navigation">
         {navItems.map((item) => {
-          const active =
-            pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const itemPath = item.href.split("?")[0];
+          const pathMatches = item.exact
+            ? pathname === itemPath
+            : pathname === itemPath || pathname.startsWith(`${itemPath}/`);
+          const queryMatches = Object.entries(item.query ?? {}).every(
+            ([key, value]) => searchParams.get(key) === value
+          );
+          const queryExcluded = Object.entries(item.excludeQuery ?? {}).some(
+            ([key, value]) => searchParams.get(key) === value
+          );
+          const active = pathMatches && queryMatches && !queryExcluded;
+          const Icon = item.icon;
           return (
             <Link
               key={item.href}
               href={item.href}
+              aria-current={active ? "page" : undefined}
               onClick={() => setMobileOpen(false)}
               className={`relative flex items-center gap-2.5 rounded-md px-3 py-2 text-[13px] font-medium transition-colors ${
                 active
@@ -152,7 +204,7 @@ export function AppShell({
                 />
               )}
               <span className={active ? "text-[#1C4946]" : "text-[#85848A]"}>
-                <NavIcon iconKey={item.iconKey} />
+                <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
               </span>
               <span className="truncate">{item.label}</span>
             </Link>

@@ -3,7 +3,15 @@ import { HostellerPortal } from "@/components/hosteller/HostellerPortal";
 import { AppShell } from "@/components/shared/AppShell";
 import { requirePageUser } from "@/lib/auth";
 
-async function HostellerPortalContent() {
+interface HostellerPageProps {
+  searchParams: Promise<{ section?: string | string[] }>;
+}
+
+async function HostellerPortalContent({
+  searchParams,
+}: HostellerPageProps) {
+  const { section } = await searchParams;
+  const initialTab = section === "CAMPUS" ? "CAMPUS" : "DASHBOARD";
   const user = await requirePageUser(["HOSTELLER"]);
 
   return (
@@ -12,12 +20,16 @@ async function HostellerPortalContent() {
       pageTitle="Hosteller Portal"
       pageSubtitle={`Welcome back, ${user.full_name}${user.room_number ? ` • Room ${user.room_number}` : ""}`}
     >
-      <HostellerPortal user={user} />
+      <HostellerPortal
+        key={initialTab}
+        user={user}
+        initialTab={initialTab}
+      />
     </AppShell>
   );
 }
 
-export default function HostellerPage() {
+export default function HostellerPage({ searchParams }: HostellerPageProps) {
   return (
     <Suspense
       fallback={
@@ -26,7 +38,7 @@ export default function HostellerPage() {
         </div>
       }
     >
-      <HostellerPortalContent />
+      <HostellerPortalContent searchParams={searchParams} />
     </Suspense>
   );
 }
