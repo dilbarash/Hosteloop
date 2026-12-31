@@ -191,11 +191,10 @@ export function AppShell({
               href={item.href}
               aria-current={active ? "page" : undefined}
               onClick={() => setMobileOpen(false)}
-              className={`relative flex items-center gap-2.5 rounded-md px-3 py-2 text-[13px] font-medium transition-colors ${
-                active
+              className={`relative flex items-center gap-2.5 rounded-md px-3 py-2 text-[13px] font-medium transition-colors ${active
                   ? "bg-[#F0EFEA] text-[#161618]"
                   : "text-[#5C5C62] hover:bg-[#F6F5F1] hover:text-[#161618]"
-              }`}
+                }`}
             >
               {active && (
                 <span
