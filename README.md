@@ -1,4 +1,4 @@
-# HosteLoop — Hostel Maintenance & Accountability Portal
+# HosteLoop - Hostel Maintenance & Accountability Portal
 
 HosteLoop replaces chaotic WhatsApp complaint threads, one-way Google Forms, and fragmented email chains with a transparent, role-scoped maintenance workflow: **Submitted → Acknowledged → Assigned → In Progress → Awaiting Verification → Student-Verified Closed** (with Reopen, Reject, Duplicate Support, Immutable Audit Trail, Hybrid Auth, and Privacy-Safe Public Sharing).
 
@@ -8,11 +8,13 @@ HosteLoop replaces chaotic WhatsApp complaint threads, one-way Google Forms, and
 
 ---
 
+
 ## Portal Screenshots
 
-| Login & Hybrid Auth | Hosteller Portal | Warden Console | Maintainer Workspace | Public Share Tracker |
-| :---: | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/login.png" alt="Login page" width="260"> | <img src="docs/screenshots/hosteller.png" alt="Hosteller portal on a phone" width="150"> | <img src="docs/screenshots/warden.png" alt="Warden dashboard" width="260"> | <img src="docs/screenshots/maintainer.png" alt="Maintainer tasks by location on a phone" width="150"> | <img src="docs/screenshots/track.png" alt="Public ticket tracker on a phone" width="150"> |
+| Login & Hybrid Auth | Hosteller Portal | Warden Console | Maintainer Workspace | Public Share Tracker | Sidebar Navigation |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| <img src="https://github.com/user-attachments/assets/81365c3a-35e3-4e5b-9039-5905ceb7d014" alt="Login and hybrid authentication" width="180"> | <img src="https://github.com/user-attachments/assets/a4961e70-9aaf-4b03-a49a-09738bf92c81" alt="Hosteller portal" width="110"> | <img src="https://github.com/user-attachments/assets/f5177fd2-fb17-405b-b66f-586880c03049" alt="Warden console" width="180"> | <img src="https://github.com/user-attachments/assets/70d35998-105a-470f-be94-a06566234233" alt="Maintainer workspace" width="110"> | <img src="https://github.com/user-attachments/assets/afae4f0b-98ea-47a9-9198-d97511a5f1ab" alt="Public complaint tracker" width="110"> | <img src="https://github.com/user-attachments/assets/5a5e839d-459b-41dc-8736-9b4da1e97bdf" alt="Responsive sidebar navigation" width="180"> |
+
 
 ---
 
@@ -47,7 +49,7 @@ HosteLoop replaces chaotic WhatsApp complaint threads, one-way Google Forms, and
 ## Tech Stack
 
 - **Framework:** Next.js 16 (App Router, TypeScript, Turbopack, Cache Components)
-- **UI:** React 19, Tailwind CSS v4, `lucide-react`, `Inter` (`next/font/google`)
+- **UI:** React 19, Tailwind CSS v4, `lucide-react`, Plus Jakarta Sans and JetBrains Mono (`next/font/google`)
 - **Validation:** Zod v4
 - **Database & Storage:** Supabase (PostgreSQL + Storage) via `@supabase/supabase-js`
 
@@ -134,7 +136,9 @@ Exact packages from [`package.json`](package.json):
 - `@types/node` (`^20`), `@types/react` (`^19`), `@types/react-dom` (`^19`) — MIT License
 
 ### Typography
-- [Inter](https://fonts.google.com/specimen/Inter) loaded via `next/font/google` — SIL Open Font License 1.1
+- [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) — primary UI font, loaded via `next/font/google`.
+- [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono) — monospace font for code and technical identifiers, loaded via `next/font/google`.
+- Both fonts use the SIL Open Font License 1.1.
 
 ---
 
