@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
 import {
@@ -57,6 +57,18 @@ export function LoginForm({ showDemoAccounts = true }: LoginFormProps) {
   const [regRoom, setRegRoom] = useState("");
 
   const isBusy = busyAction !== null;
+
+  // Next.js keeps this page's state after sign-in and shows it again on sign-out.
+  // Reset it when hidden so the buttons work again and no password stays filled in.
+  useEffect(() => {
+    return () => {
+      setBusyAction(null);
+      setSignInPassword("");
+      setRegPassword("");
+      setShowSignInPassword(false);
+      setShowSignUpPassword(false);
+    };
+  }, []);
 
   async function handlePasswordSignIn(event: React.FormEvent) {
     event.preventDefault();
